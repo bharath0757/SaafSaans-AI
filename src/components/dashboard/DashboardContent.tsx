@@ -38,7 +38,11 @@ export function DashboardContent({
         onChangeLocation={onEditLocation}
         onUpdateRoutine={onEditRoutine}
       />
-      <HourlyStrip hourly={airQuality.hourly} bestWindow={airQuality.bestWindow} locale={locale} />
+      <HourlyStrip
+        hourly={airQuality.hourly}
+        bestWindow={airQuality.bestWindow ?? undefined}
+        locale={locale}
+      />
       {planData && (
         <>
           <PlanTabs plan={planData.plan} locale={locale} />

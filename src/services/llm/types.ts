@@ -45,7 +45,7 @@ export type PlanInput = {
   aqi: number;
   bandLabel: string;
   cityName: string;
-  bestWindow: BestOutdoorWindow;
+  bestWindow: BestOutdoorWindow | null;
   impact: DayImpactSummary;
   applicableActions: readonly ActionItem[];
 };

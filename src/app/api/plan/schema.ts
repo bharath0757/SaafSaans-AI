@@ -11,6 +11,7 @@ export const planRequestSchema = z.object({
       label: z.string(),
       avgAqi: z.number(),
     })
+    .nullable()
     .default({
       startHour: 13,
       endHour: 16,

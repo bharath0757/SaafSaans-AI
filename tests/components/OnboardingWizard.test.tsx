@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -45,6 +45,51 @@ describe("OnboardingWizard", () => {
       expect.objectContaining({ commuteMode: "twoWheeler" }),
       expect.objectContaining({ name: "Delhi" }),
     );
+  });
+
+  it("ignores city search responses from superseded and cleared queries", async () => {
+    function pendingResponse() {
+      let resolve!: (response: Response) => void;
+      const promise = new Promise<Response>((complete) => {
+        resolve = complete;
+      });
+      return { promise, resolve };
+    }
+
+    const older = pendingResponse();
+    const newer = pendingResponse();
+    const cleared = pendingResponse();
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockReturnValueOnce(older.promise)
+      .mockReturnValueOnce(newer.promise)
+      .mockReturnValueOnce(cleared.promise);
+    const cityResponse = (name: string) =>
+      new Response(
+        JSON.stringify({
+          results: [{ id: 1, name, latitude: 28.6, longitude: 77.2, country: "India" }],
+        }),
+      );
+
+    try {
+      render(<OnboardingWizard locale="en" onComplete={vi.fn()} />);
+      const search = screen.getByRole("searchbox");
+      fireEvent.change(search, { target: { value: "De" } });
+      fireEvent.change(search, { target: { value: "Delhi" } });
+
+      await act(async () => newer.resolve(cityResponse("Delhi")));
+      await act(async () => older.resolve(cityResponse("Dehradun")));
+      expect(screen.getByRole("button", { name: "Delhi (India)" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /dehradun/i })).not.toBeInTheDocument();
+
+      fireEvent.change(search, { target: { value: "Pune" } });
+      fireEvent.change(search, { target: { value: "" } });
+      expect(screen.queryByText("Searching...")).not.toBeInTheDocument();
+      await act(async () => cleared.resolve(cityResponse("Pune")));
+      expect(screen.queryByRole("list", { name: "City suggestions" })).not.toBeInTheDocument();
+    } finally {
+      fetchMock.mockRestore();
+    }
   });
 
   it("has no serious axe violations", async () => {

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { getAirQuality, roundCoordinate, AIR_QUALITY_ATTRIBUTION } from "@/services/air-quality";
 
+import { processOpenMeteoData } from "@/services/air-quality/transform";
+
 const mockOpenMeteoPayload = {
   latitude: 28.6,
   longitude: 77.2,
@@ -63,8 +65,43 @@ describe("Air Quality Service", () => {
     expect(summary.hourly[0]?.bandKey).toBeDefined();
 
     // Cleanest window: hours 13-16 had PM2.5 of 120, 110, 130
-    expect(summary.bestWindow.label).toBeDefined();
-    expect(summary.bestWindow.avgAqi).toBeGreaterThan(0);
+    expect(summary.bestWindow?.label).toBeDefined();
+    expect(summary.bestWindow?.avgAqi).toBeGreaterThan(0);
+  });
+
+  it("labels a noon forecast window as PM", () => {
+    const summary = processOpenMeteoData(
+      {
+        ...mockOpenMeteoPayload,
+        hourly: {
+          time: ["2026-11-19T12:00", "2026-11-19T13:00", "2026-11-19T14:00"],
+          pm2_5: [120, 110, 130],
+          pm10: [210, 190, 220],
+        },
+      },
+      28.6,
+      77.2,
+    );
+
+    expect(summary.bestWindow?.label).toBe("12:00 PM – 3:00 PM");
+  });
+
+  it("does not recommend a window across an hour with missing pollutant data", () => {
+    const summary = processOpenMeteoData(
+      {
+        ...mockOpenMeteoPayload,
+        hourly: {
+          time: ["2026-11-19T10:00", "2026-11-19T11:00", "2026-11-19T12:00", "2026-11-19T13:00"],
+          pm2_5: [120, null, 110, 130],
+          pm10: [210, null, 190, 220],
+        },
+      },
+      28.6,
+      77.2,
+    );
+
+    expect(summary.hourly.map((point) => point.hour)).toEqual([10, 12, 13]);
+    expect(summary.bestWindow).toBeNull();
   });
 
   it("serves stale data when upstream service fails if previously cached", async () => {

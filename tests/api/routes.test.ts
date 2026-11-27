@@ -113,6 +113,20 @@ describe("API Route Handlers - POST", () => {
     expect(json.appliedActions.length).toBeGreaterThan(0);
   });
 
+  it("returns a plan without a cleanest window when the forecast has none", async () => {
+    const req = new Request("http://localhost/api/plan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ aqi: 280, bestWindow: null }),
+    });
+
+    const res = await postPlanRoute(req);
+    expect(res.status).toBe(200);
+    const { plan } = await res.json();
+    expect(plan.routine).toHaveLength(4);
+    expect(plan.routine).not.toContainEqual(expect.objectContaining({ location: "outdoor" }));
+  });
+
   it("returns 400 for malformed plan request body", async () => {
     const req = new Request("http://localhost/api/plan", {
       method: "POST",

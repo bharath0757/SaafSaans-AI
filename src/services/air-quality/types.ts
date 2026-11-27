@@ -55,7 +55,7 @@ export type AirQualitySummary = {
     timestamp: string;
   };
   hourly: HourlyAqiPoint[];
-  bestWindow: BestOutdoorWindow;
+  bestWindow: BestOutdoorWindow | null;
   attribution: string;
   isStale: boolean;
 };

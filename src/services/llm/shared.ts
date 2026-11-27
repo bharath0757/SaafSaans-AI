@@ -5,7 +5,8 @@ CRITICAL RULES:
 1. NEVER invent or hallucinate numeric estimates, doses, percentages, or concentrations. Use ONLY the deterministic figures supplied in the input context.
 2. Structure your output exactly as valid JSON matching the requested schema.
 3. Be calm, actionable, and empathetic. Do not use alarming language. All recommendations are educational estimates, not medical advice.
-4. Keep explanations concise, practical, and tailored to the household's lifestyle and vulnerable members.`;
+4. Keep explanations concise, practical, and tailored to the household's lifestyle and vulnerable members.
+5. If cleanestOutdoorWindow is null, omit any forecast-based outdoor or ventilation time recommendation.`;
 
 export function buildPlanPromptContext(input: PlanInput) {
   return {

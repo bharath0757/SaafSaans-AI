@@ -8,20 +8,19 @@ import { checkChatScope, getOutOfScopeReply } from "@/domain/scope-guard";
 
 const MASK_RECOMMENDED_AQI_THRESHOLD = 150;
 const SEVERE_AQI_THRESHOLD = 250;
+const CLEANEST_WINDOW_ACTIVITY = "Cleanest outdoor window & ventilation";
 
 function buildRoutine(input: PlanInput) {
   const { profile, aqi, bestWindow } = input;
   const needMask = aqi > MASK_RECOMMENDED_AQI_THRESHOLD || profile.hasRespiratoryCondition;
 
-  const morningAction = profile.hasChildren
-    ? "Keep children indoors. Postpone morning outdoor play and school bus stops with a well-fitted mask."
-    : "Keep morning commute sealed. Avoid morning jogs or brisk walks while smog sits lowest.";
-
   return [
     {
       timeWindow: "06:00 AM – 10:00 AM",
       activity: "Morning routine & school/work transit",
-      action: morningAction,
+      action: profile.hasChildren
+        ? "Keep children indoors. Postpone morning outdoor play and school bus stops with a well-fitted mask."
+        : "Keep morning commute sealed. Avoid morning jogs or brisk walks while smog sits lowest.",
       location: "transit" as const,
       maskRecommended: needMask,
     },
@@ -33,13 +32,17 @@ function buildRoutine(input: PlanInput) {
       location: "indoor" as const,
       maskRecommended: false,
     },
-    {
-      timeWindow: bestWindow.label,
-      activity: "Cleanest outdoor window & ventilation",
-      action: `Open windows for 15–20 minutes to refresh indoor air. Complete essential outdoor errands during this cleanest period (avg AQI ~${bestWindow.avgAqi}).`,
-      location: "outdoor" as const,
-      maskRecommended: aqi > SEVERE_AQI_THRESHOLD,
-    },
+    ...(bestWindow
+      ? [
+          {
+            timeWindow: bestWindow.label,
+            activity: CLEANEST_WINDOW_ACTIVITY,
+            action: `Open windows for 15–20 minutes to refresh indoor air. Complete essential outdoor errands during this cleanest period (avg AQI ~${bestWindow.avgAqi}).`,
+            location: "outdoor" as const,
+            maskRecommended: aqi > SEVERE_AQI_THRESHOLD,
+          },
+        ]
+      : []),
     {
       timeWindow: "04:00 PM – 08:00 PM",
       activity: "Evening commute & return home",
@@ -70,7 +73,10 @@ function buildSummary(input: PlanInput): { headline: string; summary: string } {
     headline += " — Vulnerable respiratory precautions active";
   }
 
-  const summary = `By timing outdoor windows to the afternoon, wearing protective masks during commute, and maintaining an indoor clean air zone, your household can cut personal PM2.5 inhalation by approximately ${reduction}%.`;
+  const outdoorTiming = input.bestWindow
+    ? "timing outdoor activities to the cleanest window, "
+    : "";
+  const summary = `By ${outdoorTiming}wearing protective masks during commute and maintaining an indoor clean air zone, your household can cut personal PM2.5 inhalation by approximately ${reduction}%.`;
 
   return { headline, summary };
 }
@@ -91,8 +97,9 @@ const TOPIC_RULES: readonly TopicRule[] = [
   {
     match: /window|ventilat/,
     reply: (ctx) => {
-      const windowLabel = ctx?.routine[2]?.timeWindow ?? "between 1:00 PM and 4:00 PM";
-      return `According to your plan, the cleanest window is ${windowLabel}. Venting during the afternoon takes advantage of diurnal atmospheric mixing when surface inversions temporarily break.`;
+      const window = ctx?.routine.find((entry) => entry.activity === CLEANEST_WINDOW_ACTIVITY);
+      if (!window) return "No cleanest outdoor window is available in your current plan.";
+      return `According to your plan, the cleanest window is ${window.timeWindow}. Venting during the afternoon takes advantage of diurnal atmospheric mixing when surface inversions temporarily break.`;
     },
   },
 ];

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Locale } from "@/i18n/dictionaries";
 import { t } from "@/i18n/dictionaries";
 import type { UserLocation } from "./types";
@@ -88,14 +88,17 @@ function CitySearchSection({
   const [results, setResults] = useState<GeocodedCity[]>([]);
   const [searching, setSearching] = useState(false);
 
+  const latestRequest = useRef(0);
+
   const handleSearch = async (val: string) => {
+    const request = ++latestRequest.current;
     setQuery(val);
-    if (val.trim().length < MIN_QUERY_LENGTH) {
-      setResults([]);
-      return;
-    }
-    setSearching(true);
+    setResults([]);
+    const canSearch = val.trim().length >= MIN_QUERY_LENGTH;
+    setSearching(canSearch);
+    if (!canSearch) return;
     const cities = await fetchCityResults(val);
+    if (request !== latestRequest.current) return;
     setResults(cities);
     setSearching(false);
   };
@@ -118,9 +121,8 @@ function CitySearchSection({
         results={results}
         selectedName={locationName}
         onSelect={(loc) => {
+          void handleSearch("");
           onLocationChange(loc);
-          setResults([]);
-          setQuery("");
         }}
       />
     </div>

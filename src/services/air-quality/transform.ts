@@ -15,11 +15,9 @@ import {
 const COORDINATE_PRECISION_FACTOR = 10;
 const DAYTIME_START_HOUR = 10;
 const DAYTIME_END_HOUR = 18;
-const DEFAULT_WINDOW_START_HOUR = 13;
-const DEFAULT_WINDOW_END_HOUR = 16;
-const DEFAULT_WINDOW_AVG_AQI = 150;
 const WINDOW_DURATION_HOURS = 3;
 const HOURS_IN_HALF_DAY = 12;
+const MS_PER_HOUR = 3_600_000;
 const MAX_HOURLY_POINTS = 24;
 const DEFAULT_FALLBACK_PM25 = 50;
 const DEFAULT_FALLBACK_PM10 = 80;
@@ -39,51 +37,42 @@ function parseHourFromIso(iso: string): number {
 }
 
 function formatHourLabel(hour: number): string {
-  if (hour > HOURS_IN_HALF_DAY) {
-    return `${hour - HOURS_IN_HALF_DAY}:00 PM`;
-  }
-  return `${hour}:00 AM`;
+  const displayHour = hour % HOURS_IN_HALF_DAY || HOURS_IN_HALF_DAY;
+  const suffix = hour >= HOURS_IN_HALF_DAY ? "PM" : "AM";
+  return `${displayHour}:00 ${suffix}`;
 }
 
-function findBestSlice(daytime: HourlyAqiPoint[]) {
-  let bestStart = DEFAULT_WINDOW_START_HOUR;
+export function findBestWindow(points: HourlyAqiPoint[]): BestOutdoorWindow | null {
+  const daytime = points.filter((p) => p.hour >= DAYTIME_START_HOUR && p.hour <= DAYTIME_END_HOUR);
+  let bestWindow: BestOutdoorWindow | null = null;
   let minAqiSum = Number.POSITIVE_INFINITY;
-  const maxIndex = daytime.length - WINDOW_DURATION_HOURS;
 
-  for (let i = 0; i <= maxIndex; i++) {
+  for (let i = 0; i <= daytime.length - WINDOW_DURATION_HOURS; i++) {
+    const first = daytime[i]!;
+    const startHour = first.hour;
+    const startTime = Date.parse(first.time);
     const slice = daytime.slice(i, i + WINDOW_DURATION_HOURS);
-    const sum = slice.reduce((acc, p) => acc + p.aqi, 0);
+    const consecutive = slice.every(
+      (point, offset) =>
+        point.hour === startHour + offset &&
+        Date.parse(point.time) === startTime + offset * MS_PER_HOUR,
+    );
+    if (!consecutive) continue;
+
+    const sum = slice.reduce((acc, point) => acc + point.aqi, 0);
     if (sum < minAqiSum) {
       minAqiSum = sum;
-      bestStart = slice[0]?.hour ?? DEFAULT_WINDOW_START_HOUR;
+      const endHour = startHour + WINDOW_DURATION_HOURS;
+      bestWindow = {
+        startHour,
+        endHour,
+        label: `${formatHourLabel(startHour)} – ${formatHourLabel(endHour)}`,
+        avgAqi: Math.round(sum / WINDOW_DURATION_HOURS),
+      };
     }
   }
 
-  return { bestStart, minAqiSum };
-}
-
-export function findBestWindow(points: HourlyAqiPoint[]): BestOutdoorWindow {
-  const daytime = points.filter((p) => p.hour >= DAYTIME_START_HOUR && p.hour <= DAYTIME_END_HOUR);
-  if (daytime.length === 0) {
-    return {
-      startHour: DEFAULT_WINDOW_START_HOUR,
-      endHour: DEFAULT_WINDOW_END_HOUR,
-      label: "1:00 PM – 4:00 PM",
-      avgAqi: DEFAULT_WINDOW_AVG_AQI,
-    };
-  }
-
-  const { bestStart, minAqiSum } = findBestSlice(daytime);
-  const endHour = bestStart + WINDOW_DURATION_HOURS;
-  const startLabel = formatHourLabel(bestStart);
-  const endLabel = formatHourLabel(endHour);
-
-  return {
-    startHour: bestStart,
-    endHour,
-    label: `${startLabel} – ${endLabel}`,
-    avgAqi: Math.round(minAqiSum / WINDOW_DURATION_HOURS),
-  };
+  return bestWindow;
 }
 
 export function buildHourlyPoints(data: OpenMeteoResponse): HourlyAqiPoint[] {
@@ -92,16 +81,17 @@ export function buildHourlyPoints(data: OpenMeteoResponse): HourlyAqiPoint[] {
 
   for (let i = 0; i < count; i++) {
     const time = data.hourly.time[i] ?? "";
-    const pm25 = data.hourly.pm2_5[i] ?? 0;
-    const pm10 = data.hourly.pm10[i] ?? 0;
+    const pm25 = data.hourly.pm2_5[i] ?? undefined;
+    const pm10 = data.hourly.pm10[i] ?? undefined;
     const aqiRes = computeAqi({ pm25, pm10 });
+    if (aqiRes.dominant === "none") continue;
     const band = getAqiBand(aqiRes.aqi);
 
     points.push({
       time,
       hour: parseHourFromIso(time),
-      pm25: Math.round(pm25),
-      pm10: Math.round(pm10),
+      pm25: Math.round(pm25 ?? 0),
+      pm10: Math.round(pm10 ?? 0),
       aqi: aqiRes.aqi,
       bandKey: band.key,
     });
