@@ -12,7 +12,7 @@
 | End to end      | `e2e/` (Playwright)                                            | Smoke, boundaries, combinations, scenarios and accessibility across the real app, including `design-features.spec.ts` (weather, gas pills, header search, Locate me, mobile navigation) and `design-contrast.spec.ts`: axe with colour contrast for every AQI band in light and dark mode, landmarks, reduced motion and CSP |
 | Mutation        | `npm run test:mutation` (Stryker, `src/domain`)                | The domain tests actually fail when the code is wrong                                                                                                                                                                                                                                                                        |
 
-The release suite includes 584 Vitest cases and 166 Playwright cases.
+The release suite includes 587 Vitest cases and 166 Playwright cases.
 
 ## Running
 

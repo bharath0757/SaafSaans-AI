@@ -60,7 +60,9 @@ describe("<LiveAirCard />", () => {
 });
 
 describe("<ActionStrip />", () => {
-  const firstStep = planResponseFixture.plan.routine[0];
+  const nextAfternoonStep = planResponseFixture.plan.routine.find((step) =>
+    step.timeWindow.startsWith("04:00 PM"),
+  );
 
   it("shows now, the next routine step and the best window", () => {
     render(
@@ -70,11 +72,42 @@ describe("<ActionStrip />", () => {
     expect(items).toHaveLength(3);
     expect(within(items[0] as HTMLElement).getByText(t("en", "nowLabel"))).toBeInTheDocument();
     expect(screen.getByText(airQualityFixture.current.actionSentence)).toBeInTheDocument();
-    expect(screen.getByText(firstStep?.timeWindow ?? "")).toBeInTheDocument();
-    expect(screen.getByText(firstStep?.action ?? "")).toBeInTheDocument();
+    expect(screen.getByText(nextAfternoonStep?.timeWindow ?? "")).toBeInTheDocument();
+    expect(screen.getByText(nextAfternoonStep?.action ?? "")).toBeInTheDocument();
     expect(
       screen.getByText(`${t("en", "goOutBetween")} ${airQualityFixture.bestWindow?.label}`),
     ).toBeInTheDocument();
+  });
+
+  it("does not present an expired outdoor window or a morning step in the evening", () => {
+    const evening = {
+      ...airQualityFixture,
+      current: { ...airQualityFixture.current, timestamp: "2026-11-19T17:30" },
+    };
+    render(<ActionStrip airQuality={evening} plan={planResponseFixture.plan} locale="en" />);
+    expect(screen.getByText(/08:00 PM – Overnight/)).toBeInTheDocument();
+    expect(screen.queryByText(t("en", "bestWindowLabel"))).toBeNull();
+    expect(screen.queryByText(/06:00 AM – 10:00 AM/)).toBeNull();
+  });
+
+  it("picks the morning routine before sunrise", () => {
+    const early = {
+      ...airQualityFixture,
+      current: { ...airQualityFixture.current, timestamp: "2026-11-19T05:30" },
+    };
+    render(<ActionStrip airQuality={early} plan={planResponseFixture.plan} locale="en" />);
+    expect(screen.getByText(/06:00 AM – 10:00 AM/)).toBeInTheDocument();
+    expect(screen.getByText(t("en", "bestWindowLabel"))).toBeInTheDocument();
+  });
+
+  it("shows only current advice after the final routine step", () => {
+    const late = {
+      ...airQualityFixture,
+      current: { ...airQualityFixture.current, timestamp: "2026-11-19T23:30" },
+    };
+    render(<ActionStrip airQuality={late} plan={planResponseFixture.plan} locale="en" />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByText(t("en", "nowLabel"))).toBeInTheDocument();
   });
 
   it("makes the right-now sentence a heading, so the verdict is easy to jump to", () => {

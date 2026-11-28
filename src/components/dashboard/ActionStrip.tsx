@@ -17,9 +17,31 @@ type ActionItem = {
   tone: "alert" | "info";
 };
 
+/** Forecast timestamps use the selected city's local clock (Open-Meteo timezone). */
+function readingMinute(timestamp: string): number | null {
+  const match = /T(\d{2}):(\d{2})/.exec(timestamp);
+  if (!match) return null;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  return hour < 24 && minute < 60 ? hour * 60 + minute : null;
+}
+
+function routineStartMinute(label: string): number | null {
+  const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(label);
+  if (!match) return null;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour < 1 || hour > 12 || minute > 59) return null;
+  return ((hour % 12) + (match[3]?.toUpperCase() === "PM" ? 12 : 0)) * 60 + minute;
+}
+
 /** The three things to do first: right now, the next routine step, and the best time to go out. */
 function buildItems({ airQuality, plan, locale }: Props): ActionItem[] {
-  const firstStep = plan?.routine[0];
+  const currentMinute = readingMinute(airQuality.current.timestamp);
+  const firstStep = plan?.routine.find((step) => {
+    const start = routineStartMinute(step.timeWindow);
+    return start !== null && (currentMinute === null || start > currentMinute);
+  });
   const items: ActionItem[] = [
     {
       key: "now",
@@ -31,7 +53,10 @@ function buildItems({ airQuality, plan, locale }: Props): ActionItem[] {
   if (firstStep) {
     items.push({ key: "next", label: firstStep.timeWindow, text: firstStep.action, tone: "alert" });
   }
-  if (airQuality.bestWindow) {
+  if (
+    airQuality.bestWindow &&
+    (currentMinute === null || airQuality.bestWindow.endHour * 60 > currentMinute)
+  ) {
     items.push({
       key: "window",
       label: t(locale, "bestWindowLabel"),

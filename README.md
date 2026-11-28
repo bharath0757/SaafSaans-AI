@@ -142,10 +142,10 @@ No web fonts, SVG icons only, repo budget 5 MB, TTL caching of air-quality and g
 
 | Layer                                  | Size                                                                                                                                      | Notes                                                             |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Unit, component and API tests (Vitest) | 584 tests in 74 files                                                                                                                     | Domain, services, routes, components, hooks, security headers     |
+| Unit, component and API tests (Vitest) | 587 tests in 74 files                                                                                                                     | Domain, services, routes, components, hooks, security headers     |
 | Property-based tests (fast-check)      | AQI, exposure, indoor air, masks, transport                                                                                               | Invariants hold for any input                                     |
 | End to end (Playwright)                | 8 spec files (166 tests), including axe accessibility and colour contrast for every AQI band in light and dark, and the redesign features | `npm run test:e2e`                                                |
-| Coverage                               | 99.07% statements and lines, 95.17% branches, 93.58% functions                                                                            | Thresholds enforced in CI: 97/97/90/90; `src/domain` 98/98/100/93 |
+| Coverage                               | 99.07% statements and lines, 94.82% branches, 93.63% functions                                                                            | Thresholds enforced in CI: 97/97/90/90; `src/domain` 98/98/100/93 |
 
 Error paths are tested on purpose: invalid JSON, oversized or invalid bodies, rate limiting (429), upstream
 failures, malformed or schema-invalid model output (falls back to the rule-based planner), offline and stale
@@ -165,7 +165,7 @@ Traceability table above; educational-estimate disclaimer in footer.
 
 ## Testing summary
 
-`npm run test:coverage` runs all 584 unit, component and API tests and fails if coverage drops below the
+`npm run test:coverage` runs all 587 unit, component and API tests and fails if coverage drops below the
 thresholds in `vitest.config.ts`. Mutation testing of the domain model (`npm run test:mutation`, Stryker) scored
 **94.5%**: 411 of 435 mutants were caught. Per file: actions, aqi, collective and cooking 100%; exposure 95%,
 indoor 94%, transport 94%, pollutants 94%, impact 90%, scope guard 89%, mask 88%. The remaining survivors are

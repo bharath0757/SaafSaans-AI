@@ -27,7 +27,7 @@ describe("AQI helpers", () => {
     expect(defaultActionForBand("satisfactory")).toMatch(/sensitive groups/);
     expect(defaultActionForBand("moderate")).toMatch(/Limit long outdoor exertion/);
     expect(defaultActionForBand("poor")).toMatch(/well-fitted mask/);
-    expect(defaultActionForBand("veryPoor")).toMatch(/children indoors this morning/);
+    expect(defaultActionForBand("veryPoor")).toMatch(/children indoors when possible/);
     expect(defaultActionForBand("severe")).toMatch(/Stay indoors/);
   });
 

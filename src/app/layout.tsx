@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   description:
     "A GenAI assistant that helps families and communities navigate severe winter smog with low-emission routines, indoor air hacks, and impact you can verify.",
   robots: { index: true, follow: true },
+  icons: { icon: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {

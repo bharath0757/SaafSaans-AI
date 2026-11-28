@@ -68,7 +68,7 @@ export function defaultActionForBand(band: AqiBandKey): string {
     case "poor":
       return "Keep children and elders indoors when possible; wear a well-fitted mask outside.";
     case "veryPoor":
-      return "Keep children indoors this morning. Prefer sealed rooms and a purifier if you have one.";
+      return "Keep children indoors when possible. Prefer closed windows and a purifier if you have one.";
     case "severe":
       return "Stay indoors. Avoid outdoor exercise and unnecessary trips until air improves.";
   }
