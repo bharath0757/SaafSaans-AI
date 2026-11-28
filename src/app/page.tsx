@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/dictionaries";
 import { t } from "@/i18n/dictionaries";
 import { AppShell } from "@/components/AppShell";
 import { LanguageSwitcher } from "@/components/navigation/LanguageSwitcher";
+import { HeaderSearch } from "@/components/navigation/HeaderSearch";
 import { OfflineNotice } from "@/components/feedback/OfflineNotice";
 import { LoadingSkeleton } from "@/components/feedback/LoadingSkeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -17,30 +18,19 @@ import {
   DEFAULT_PROFILE,
 } from "@/components/onboarding/types";
 import type { HouseholdProfile } from "@/domain/actions";
+import { householdProfileSchema } from "@/domain/household-profile";
+import { useDeviceLocation } from "@/hooks/useDeviceLocation";
+import { STORAGE_KEYS, readStored, userLocationSchema, writeStored } from "@/lib/stored-state";
 import { useDashboardData, type PlanResponse } from "@/hooks/useDashboardData";
 import type { AirQualitySummary } from "@/services/air-quality";
 
 const emptySubscribe = () => () => {};
 
-function getStoredProfile(): HouseholdProfile {
-  if (typeof window === "undefined") return DEFAULT_PROFILE;
-  try {
-    const raw = localStorage.getItem("saafsaans_profile");
-    return raw ? (JSON.parse(raw) as HouseholdProfile) : DEFAULT_PROFILE;
-  } catch {
-    return DEFAULT_PROFILE;
-  }
-}
+const getStoredProfile = (): HouseholdProfile =>
+  readStored(STORAGE_KEYS.profile, householdProfileSchema, DEFAULT_PROFILE);
 
-function getStoredLocation(): UserLocation {
-  if (typeof window === "undefined") return DEFAULT_LOCATION;
-  try {
-    const raw = localStorage.getItem("saafsaans_location");
-    return raw ? (JSON.parse(raw) as UserLocation) : DEFAULT_LOCATION;
-  } catch {
-    return DEFAULT_LOCATION;
-  }
-}
+const getStoredLocation = (): UserLocation =>
+  readStored(STORAGE_KEYS.location, userLocationSchema, DEFAULT_LOCATION);
 
 function ChatLauncherButton({ locale, onClick }: { locale: Locale; onClick: () => void }) {
   const label = t(locale, "askSaafSaans");
@@ -49,10 +39,12 @@ function ChatLauncherButton({ locale, onClick }: { locale: Locale; onClick: () =
       type="button"
       onClick={onClick}
       aria-label={`${label} — ${t(locale, "chatTitle")}`}
-      className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-teal px-4 py-3 font-semibold text-paper shadow-lg hover:bg-teal-hover focus:outline-none focus:ring-2 focus:ring-teal print:hidden"
+      className="fixed bottom-6 right-6 z-40 flex min-h-touch items-center rounded-full bg-brand px-5 py-3 text-sm font-bold text-paper shadow-soft hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 md:static md:z-auto md:shadow-none print:hidden"
     >
-      <span aria-hidden="true">💬</span>
-      <span>{label}</span>
+      <span aria-hidden="true" className="mr-2">
+        💬
+      </span>
+      {label}
     </button>
   );
 }
@@ -68,6 +60,8 @@ type DashboardViewProps = {
   refetch: () => void;
   onReset: () => void;
   onOpenOnboarding: () => void;
+  onLocateMe: () => void;
+  locateError: string | null;
 };
 
 function DashboardView({
@@ -81,6 +75,8 @@ function DashboardView({
   refetch,
   onReset,
   onOpenOnboarding,
+  onLocateMe,
+  locateError,
 }: DashboardViewProps) {
   if (!isClient || (loading && !airQuality)) {
     return <LoadingSkeleton locale={locale} />;
@@ -99,6 +95,8 @@ function DashboardView({
       locale={locale}
       onEditLocation={onOpenOnboarding}
       onEditRoutine={onOpenOnboarding}
+      onLocateMe={onLocateMe}
+      locateError={locateError}
     />
   );
 }
@@ -120,6 +118,13 @@ function useHomeState() {
     setProfile(DEFAULT_PROFILE);
   }, []);
 
+  const handleLocationSelect = useCallback((newLocation: UserLocation) => {
+    setLocation(newLocation);
+    writeStored(STORAGE_KEYS.location, newLocation);
+  }, []);
+
+  const device = useDeviceLocation(handleLocationSelect);
+
   const handleOnboardingComplete = useCallback(
     (newProfile: HouseholdProfile, newLoc: UserLocation) => {
       setProfile(newProfile);
@@ -140,10 +145,49 @@ function useHomeState() {
     setIsChatOpen,
     isClient,
     handleReset,
+    handleLocationSelect,
+    locate: device.locate,
+    locateError: device.error,
     handleOnboardingComplete,
   };
 }
 
+type HomeState = ReturnType<typeof useHomeState>;
+
+/** Chat drawer and onboarding dialog: the two overlays the home page can open. */
+function HomeOverlays({
+  state,
+  planContext,
+  canCloseOnboarding,
+}: {
+  state: HomeState;
+  planContext: PlanResponse["plan"] | undefined;
+  canCloseOnboarding: boolean;
+}) {
+  return (
+    <>
+      <ChatDrawer
+        isOpen={state.isChatOpen}
+        onClose={() => state.setIsChatOpen(false)}
+        locale={state.locale}
+        planContext={planContext}
+      />
+
+      {state.showOnboarding && (
+        <OnboardingWizard
+          locale={state.locale}
+          initialProfile={state.profile}
+          initialLocation={state.location}
+          canClose={canCloseOnboarding}
+          onClose={() => state.setShowOnboarding(false)}
+          onComplete={state.handleOnboardingComplete}
+        />
+      )}
+    </>
+  );
+}
+
+/** Home page: the location-aware air-quality dashboard with plan, onboarding and chat. */
 export default function HomePage() {
   const state = useHomeState();
   const { airQuality, planData, loading, error, refetch } = useDashboardData(
@@ -154,8 +198,18 @@ export default function HomePage() {
   return (
     <AppShell
       locale={state.locale}
+      search={
+        <HeaderSearch
+          locale={state.locale}
+          selectedName={state.location.name}
+          onSelect={state.handleLocationSelect}
+        />
+      }
       headerAction={
-        <LanguageSwitcher currentLocale={state.locale} onLocaleChange={state.setLocale} />
+        <>
+          <LanguageSwitcher currentLocale={state.locale} onLocaleChange={state.setLocale} />
+          <ChatLauncherButton locale={state.locale} onClick={() => state.setIsChatOpen(true)} />
+        </>
       }
     >
       <OfflineNotice locale={state.locale} />
@@ -171,27 +225,15 @@ export default function HomePage() {
         refetch={refetch}
         onReset={state.handleReset}
         onOpenOnboarding={() => state.setShowOnboarding(true)}
+        onLocateMe={state.locate}
+        locateError={state.locateError}
       />
 
-      <ChatLauncherButton locale={state.locale} onClick={() => state.setIsChatOpen(true)} />
-
-      <ChatDrawer
-        isOpen={state.isChatOpen}
-        onClose={() => state.setIsChatOpen(false)}
-        locale={state.locale}
+      <HomeOverlays
+        state={state}
         planContext={planData?.plan}
+        canCloseOnboarding={Boolean(airQuality)}
       />
-
-      {state.showOnboarding && (
-        <OnboardingWizard
-          locale={state.locale}
-          initialProfile={state.profile}
-          initialLocation={state.location}
-          canClose={Boolean(airQuality)}
-          onClose={() => state.setShowOnboarding(false)}
-          onComplete={state.handleOnboardingComplete}
-        />
-      )}
     </AppShell>
   );
 }

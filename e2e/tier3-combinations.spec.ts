@@ -132,7 +132,7 @@ test.describe("Tier 3: Cross-Feature Pairwise Combinations (@tier3)", () => {
     // Collective simulator scales from Severe baseline
     const slider = page.locator("#households-slider");
     await slider.fill("100");
-    await expect(page.locator("span.font-mono.text-teal")).toHaveText("100");
+    await expect(page.locator("span.font-mono.text-brand")).toHaveText("100");
     await expect(page.getByText(/PM2.5 Avoided/i)).toBeVisible();
   });
 
@@ -519,7 +519,7 @@ test.describe("Tier 3: Cross-Feature Pairwise Combinations (@tier3)", () => {
     // Simulator scales emissions across 150 households
     const slider = page.locator("#households-slider");
     await slider.fill("150");
-    await expect(page.locator("span.font-mono.text-teal")).toHaveText("150");
+    await expect(page.locator("span.font-mono.text-brand")).toHaveText("150");
 
     // CO2e Emissions box scales proportionally
     await expect(page.getByText("CO2e Emissions")).toBeVisible();

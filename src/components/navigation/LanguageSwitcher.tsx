@@ -30,7 +30,7 @@ export function LanguageSwitcher({ currentLocale, onLocaleChange }: Props) {
             aria-pressed={isSelected}
             lang={lang.code}
             title={lang.label}
-            className={`min-h-[36px] min-w-[40px] rounded-control px-2.5 py-1 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+            className={`min-h-[36px] min-w-[40px] rounded-control px-2.5 py-1 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
               isSelected
                 ? "bg-paper text-ink shadow-sm"
                 : "text-muted hover:text-ink focus-visible:text-ink"

@@ -62,9 +62,7 @@ function write(level: LogLevel, message: string, meta?: Record<string, unknown>)
     console.warn(line);
     return;
   }
-  // Structured server logs — allowlisted here only.
-  // eslint-disable-next-line no-console -- intentional structured info/debug sink
-  console.log(line);
+  console.info(line);
 }
 
 export const logger = {

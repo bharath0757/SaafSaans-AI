@@ -53,7 +53,7 @@ async function fetchDashboard(
       aqi: aq.current.aqi,
       cityName: loc.name,
       ambientPm25: aq.current.pm25,
-      bestWindow: aq.bestWindow,
+      bestWindow: aq.bestWindow ?? null,
       profile: prof,
     }),
   });
@@ -64,6 +64,10 @@ async function fetchDashboard(
   return { aq, plan };
 }
 
+/**
+ * Load air quality and the personalised plan for a location, falling back to
+ * cached data (marked stale) when the network fails.
+ */
 export function useDashboardData(location: UserLocation, profile: HouseholdProfile) {
   const [airQuality, setAirQuality] = useState<AirQualitySummary | null>(null);
   const [planData, setPlanData] = useState<PlanResponse | null>(null);

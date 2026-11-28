@@ -26,14 +26,9 @@ export type MaskSpec = {
 };
 
 /**
- * Valid mask identifier keys in order of increasing filtration protection.
- */
-export const MASK_KEYS = ["none", "cloth", "surgical", "n95"] as const;
-
-/**
  * String union type of supported mask identifiers.
  */
-export type MaskKey = (typeof MASK_KEYS)[number];
+export type MaskKey = "none" | "cloth" | "surgical" | "n95";
 
 /**
  * Catalogue of supported personal masks and their protective specifications.

@@ -5,6 +5,7 @@ const CHECKLIST_ITEMS = [
   "Direct communication channel (WhatsApp/SMS) alerting members when AQI exceeds 300.",
 ];
 
+/** Static checklist for protecting high-risk residents (children, elders, people with lung or heart conditions) on high-AQI days. */
 export function VulnerableRegistry() {
   return (
     <section
@@ -22,7 +23,7 @@ export function VulnerableRegistry() {
       <ul className="mt-4 space-y-2 text-xs text-ink">
         {CHECKLIST_ITEMS.map((item) => (
           <li key={item} className="flex items-start gap-2">
-            <span aria-hidden="true" className="font-bold text-teal print:text-ink">
+            <span aria-hidden="true" className="font-bold text-brand print:text-ink">
               ☑
             </span>
             <span>{item}</span>

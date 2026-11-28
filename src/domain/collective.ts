@@ -18,8 +18,12 @@ export type CollectiveImpact = {
 };
 
 /**
- * Standard inhalation conversion: 1 cigarette-equivalent ≈ 220 µg inhaled PM2.5.
- * Grounded in Berkeley Earth / WHO ambient exposure equivalents.
+ * Illustrative dose-to-cigarette conversion (µg of PM2.5 per cigarette-equivalent).
+ *
+ * This is a project simplification, not a published constant. The published reference is
+ * Berkeley Earth's rule of thumb that one cigarette per day is roughly a day at 22 µg/m³
+ * average PM2.5 (https://berkeleyearth.org/air-pollution-and-cigarette-equivalence/), a
+ * concentration-based estimate that its authors call rough. Treat results as illustration only.
  */
 const CIGARETTE_EQUIVALENT_DOSE_UG = 220;
 
@@ -33,6 +37,7 @@ const DECIMAL_PLACES_KG = 1;
 const MIN_HOUSEHOLDS = 1;
 const ZERO_DOSE = 0;
 
+/** Estimate the combined impact when many households adopt the same plan. */
 export function computeCollectiveImpact(
   households: number,
   impact: DayImpactSummary | ImpactMetrics,

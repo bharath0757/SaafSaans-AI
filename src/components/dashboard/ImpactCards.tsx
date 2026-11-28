@@ -16,15 +16,15 @@ function ImpactDoseBars({ central, locale }: { central: ImpactMetrics; locale: L
   const afterPct = Math.min(100, Math.round((central.personalDoseAfterUg / maxDose) * 100));
 
   return (
-    <div className="space-y-4 rounded-surface border border-line bg-paper p-5">
+    <div className="space-y-4">
       <div className="space-y-2">
         <div className="flex justify-between text-xs font-medium text-muted">
           <span>{t(locale, "beforeLabel")}</span>
           <span className="tabular-nums text-ink">{central.personalDoseBeforeUg} µg/day</span>
         </div>
-        <div className="h-4 w-full overflow-hidden rounded-control bg-fog">
+        <div className="h-4 w-full overflow-hidden rounded-full bg-fog">
           <div
-            className="visualization-bar h-full rounded-control bg-muted"
+            className="visualization-bar animate-grow-x h-full rounded-full bg-muted"
             style={{ width: `${beforePct}%` }}
           />
         </div>
@@ -33,13 +33,13 @@ function ImpactDoseBars({ central, locale }: { central: ImpactMetrics; locale: L
       <div className="space-y-2">
         <div className="flex justify-between text-xs font-medium text-muted">
           <span>{t(locale, "afterLabel")}</span>
-          <span className="tabular-nums font-semibold text-teal">
+          <span className="tabular-nums font-semibold text-brand">
             {central.personalDoseAfterUg} µg/day
           </span>
         </div>
-        <div className="h-4 w-full overflow-hidden rounded-control bg-fog">
+        <div className="h-4 w-full overflow-hidden rounded-full bg-fog">
           <div
-            className="visualization-bar h-full rounded-control bg-teal"
+            className="visualization-bar animate-grow-x h-full rounded-full bg-brand [animation-delay:250ms]"
             style={{ width: `${afterPct}%` }}
           />
         </div>
@@ -48,26 +48,26 @@ function ImpactDoseBars({ central, locale }: { central: ImpactMetrics; locale: L
   );
 }
 
+/** Before-and-after exposure and emissions cards for the day's plan. */
 export function ImpactCards({ impact, locale = "en" }: Props) {
   const [showTable, setShowTable] = useState(false);
   const { central } = impact;
 
   return (
-    <section aria-labelledby="impact-heading" className="space-y-4">
+    <section
+      aria-labelledby="impact-heading"
+      className="space-y-4 rounded-card bg-paper p-6 shadow-soft"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="impact-heading" className="font-display text-xl font-semibold text-ink">
+          <h2 id="impact-heading" className="text-2xl font-bold text-ink">
             {t(locale, "impactTitle")}
           </h2>
-          <p className="text-sm font-medium text-teal">
-            {central.doseReductionPct}% {t(locale, "impactHeadline")} (saves ~{central.doseSavedUg}{" "}
-            µg/day)
-          </p>
         </div>
         <button
           type="button"
           onClick={() => setShowTable((v) => !v)}
-          className="rounded-control border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink hover:bg-fog focus-visible:outline focus-visible:outline-teal"
+          className="rounded-control border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink hover:bg-fog focus-visible:outline focus-visible:outline-brand"
         >
           {showTable ? t(locale, "showCards") : t(locale, "showTable")}
         </button>
@@ -78,6 +78,16 @@ export function ImpactCards({ impact, locale = "en" }: Props) {
       ) : (
         <ImpactDoseBars central={central} locale={locale} />
       )}
+
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <p aria-hidden="true" className="text-5xl font-extrabold tabular-nums text-brand">
+          {central.doseReductionPct}%
+        </p>
+        <p className="text-base font-semibold text-muted">
+          {central.doseReductionPct}% {t(locale, "impactHeadline")} (saves ~{central.doseSavedUg}{" "}
+          µg/day)
+        </p>
+      </div>
 
       <ImpactDetails impact={impact} locale={locale} />
     </section>

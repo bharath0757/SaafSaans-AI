@@ -4,13 +4,17 @@
  */
 
 import { NextResponse } from "next/server";
-import { apiRateLimiter, clientKeyFromHeaders } from "@/lib/rate-limit";
-import { AppError, toErrorResponse } from "@/lib/errors";
-import { logger } from "@/lib/logger";
+import { apiRateLimiter } from "@/lib/rate-limit";
 import { getAqiBand } from "@/domain/aqi";
 import { getApplicableActions } from "@/domain/actions";
 import { computeImpact } from "@/domain/impact";
 import { getLlmProvider } from "@/services/llm/provider";
+import {
+  checkRateLimit,
+  handleRouteError,
+  parseOrBadRequest,
+  readJsonBody,
+} from "../_lib/api-helpers";
 import { planRequestSchema, type PlanRequestBody } from "./schema";
 
 export const dynamic = "force-dynamic";
@@ -37,36 +41,28 @@ async function executePlan(data: PlanRequestBody) {
   return { plan, impact, appliedActions: applicableActions };
 }
 
+/**
+ * POST /api/plan: compute the household's impact with the Impact Engine and
+ * return a schema-validated personalised plan.
+ */
 export async function POST(request: Request): Promise<Response> {
   try {
-    const key = clientKeyFromHeaders(request.headers);
-    const limit = apiRateLimiter.check(key);
-    if (!limit.allowed) {
-      throw new AppError("RATE_LIMITED", "Too many plan requests. Please wait a moment.", 429);
-    }
-    const json = await request.json().catch(() => {
-      throw new AppError("BAD_REQUEST", "Invalid JSON request body", 400);
-    });
-    const parsed = planRequestSchema.safeParse(json);
-    if (!parsed.success) {
-      throw new AppError(
-        "BAD_REQUEST",
-        parsed.error.issues[0]?.message ?? "Invalid parameters",
-        400,
-      );
-    }
-    const result = await executePlan(parsed.data);
+    const { remaining } = checkRateLimit(
+      request.headers,
+      apiRateLimiter,
+      "Too many plan requests. Please wait a moment.",
+    );
+    const body = parseOrBadRequest(
+      planRequestSchema,
+      await readJsonBody(request),
+      "Invalid parameters",
+    );
+    const result = await executePlan(body);
     return NextResponse.json(result, {
       status: 200,
-      headers: { "Cache-Control": "no-store", "X-RateLimit-Remaining": String(limit.remaining) },
+      headers: { "Cache-Control": "no-store", "X-RateLimit-Remaining": String(remaining) },
     });
   } catch (error) {
-    if (error instanceof AppError)
-      return NextResponse.json(toErrorResponse(error), { status: error.status });
-    logger.error("api_plan_error", { error: String(error) });
-    return NextResponse.json(
-      toErrorResponse(new AppError("INTERNAL", "Failed to generate plan", 500)),
-      { status: 500 },
-    );
+    return handleRouteError(error, "api_plan_error", "Failed to generate plan");
   }
 }

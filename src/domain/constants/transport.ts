@@ -33,14 +33,9 @@ export type TransportSpec = {
 };
 
 /**
- * Valid commuter transport mode identifier keys.
- */
-export const TRANSPORT_KEYS = ["walk", "cycle", "twoWheeler", "car", "bus", "metro"] as const;
-
-/**
  * String union type of supported commuter transport modes.
  */
-export type TransportKey = (typeof TRANSPORT_KEYS)[number];
+export type TransportKey = "walk" | "cycle" | "twoWheeler" | "car" | "bus" | "metro";
 
 /**
  * Catalogue of supported commuter transportation modes and their technical specifications.

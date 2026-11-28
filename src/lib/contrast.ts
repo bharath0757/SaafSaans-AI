@@ -4,7 +4,7 @@
  */
 
 /** Parse #RRGGBB into linear RGB channels 0–1. */
-export function hexToRgb(hex: string): { r: number; g: number; b: number } {
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
   const normalised = hex.replace("#", "");
   if (normalised.length !== 6) {
     throw new Error(`Expected #RRGGBB, got ${hex}`);

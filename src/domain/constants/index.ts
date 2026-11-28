@@ -12,7 +12,6 @@ export * from "./indoor";
 export {
   AIR_EXCHANGE_PER_HR as AIR_EXCHANGE,
   DEPOSITION_RATE_PER_HR as DEPOSITION_RATE,
-  DEFAULT_ROOM_VOLUME_M3 as ROOM_VOLUME_M3,
 } from "./indoor";
 export * from "./purifier";
 export { PURIFIER_CADR_M3_PER_HR as PURIFIER_CADR } from "./purifier";

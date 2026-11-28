@@ -7,11 +7,12 @@ type Props = {
   locale: Locale;
 };
 
+/** Indoor air-quality tips with their cost bands. */
 export function IndoorTab({ hacks, locale }: Props) {
   const getCostBadge = (band: "free" | "low" | "medium" | "high") => {
     switch (band) {
       case "free":
-        return { label: t(locale, "costFree"), cls: "bg-teal/15 text-teal" };
+        return { label: t(locale, "costFree"), cls: "bg-brand/15 text-brand" };
       case "low":
         return { label: t(locale, "costLow"), cls: "bg-fog text-ink" };
       case "medium":

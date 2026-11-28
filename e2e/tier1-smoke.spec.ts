@@ -142,7 +142,9 @@ test.describe("Tier 1: Feature Coverage (@tier1)", () => {
 
       await expect(page.locator("h1")).toBeVisible({ timeout: 15000 });
       await expect(page.getByText(/Cleanest window:/i)).toBeVisible();
-      await expect(page.locator("span.text-teal", { hasText: /1:00 PM – 4:00 PM/i })).toBeVisible();
+      await expect(
+        page.locator("span.text-brand", { hasText: /1:00 PM – 4:00 PM/i }),
+      ).toBeVisible();
       await expect(page.getByText(/Avg AQI 180/i)).toBeVisible();
     });
 

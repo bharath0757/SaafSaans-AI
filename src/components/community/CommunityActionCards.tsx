@@ -25,6 +25,7 @@ const PILLARS = [
   },
 ];
 
+/** Action cards a neighbourhood group can take on together. */
 export function CommunityActionCards() {
   return (
     <section aria-labelledby="community-actions-heading" className="space-y-4">
@@ -44,7 +45,7 @@ export function CommunityActionCards() {
                 </span>
                 <h3 className="font-semibold text-ink">{p.title}</h3>
               </div>
-              <span className="rounded bg-teal/10 px-2 py-0.5 text-xs font-bold text-teal print:border print:border-ink print:text-ink">
+              <span className="rounded bg-brand/10 px-2 py-0.5 text-xs font-bold text-brand print:border print:border-ink print:text-ink">
                 {p.tag}
               </span>
             </div>

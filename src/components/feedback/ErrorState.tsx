@@ -8,6 +8,7 @@ type Props = {
   onResetToDefault?: () => void;
 };
 
+/** Accessible error message with optional retry and reset actions. */
 export function ErrorState({ message, locale = "en", onRetry, onResetToDefault }: Props) {
   return (
     <div
@@ -28,7 +29,7 @@ export function ErrorState({ message, locale = "en", onRetry, onResetToDefault }
           <button
             type="button"
             onClick={onRetry}
-            className="rounded-control bg-teal px-4 py-2 text-sm font-medium text-paper hover:opacity-90 focus-visible:outline focus-visible:outline-teal"
+            className="rounded-control bg-brand px-4 py-2 text-sm font-medium text-paper hover:opacity-90 focus-visible:outline focus-visible:outline-brand"
           >
             {t(locale, "retry")}
           </button>
@@ -37,7 +38,7 @@ export function ErrorState({ message, locale = "en", onRetry, onResetToDefault }
           <button
             type="button"
             onClick={onResetToDefault}
-            className="rounded-control border border-line bg-paper px-4 py-2 text-sm font-medium text-ink hover:bg-fog focus-visible:outline focus-visible:outline-teal"
+            className="rounded-control border border-line bg-paper px-4 py-2 text-sm font-medium text-ink hover:bg-fog focus-visible:outline focus-visible:outline-brand"
           >
             {t(locale, "skipDefaults")}
           </button>

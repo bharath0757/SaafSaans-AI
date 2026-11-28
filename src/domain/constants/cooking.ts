@@ -27,19 +27,14 @@ export type CookingFuelSpec = {
 };
 
 /**
- * Valid residential cooking fuel keys.
- */
-export const COOKING_FUEL_KEYS = ["lpg", "png", "induction", "biomass", "kerosene"] as const;
-
-/**
  * String union type of supported residential cooking fuels.
  */
-export type CookingFuelKey = (typeof COOKING_FUEL_KEYS)[number];
+export type CookingFuelKey = "lpg" | "png" | "induction" | "biomass" | "kerosene";
 
 /**
  * Catalogue of supported cooking fuels with emission rates and carbon footprints.
  */
-export const COOKING_FUEL = {
+const COOKING_FUEL = {
   lpg: {
     label: "LPG",
     pm25EmissionRate: { low: 100, central: 300, high: 600 },
@@ -75,7 +70,7 @@ export const COOKING_FUEL = {
 /**
  * Default cooking fuel specification (LPG) used when fuel is unspecified or unmapped.
  */
-export const DEFAULT_COOKING_FUEL_SPEC: CookingFuelSpec = {
+const DEFAULT_COOKING_FUEL_SPEC: CookingFuelSpec = {
   label: "LPG",
   pm25EmissionRate: { low: 100, central: 300, high: 600 },
   co2ePerHour: { low: 800, central: 1200, high: 1600 },

@@ -25,9 +25,6 @@ export const MIN_AQI = 0;
 /** Maximum valid AQI value on the CPCB NAQI scale (clamped upper bound). */
 export const MAX_AQI = 500;
 
-/** AQI threshold at or above which health alerts and warnings are triggered (Poor category). */
-export const AQI_ALERT_THRESHOLD = 201;
-
 /**
  * PM2.5 24-hr average concentration breakpoints in µg/m³ with corresponding AQI bands.
  * Source: Central Pollution Control Board (CPCB) National Air Quality Index categories.

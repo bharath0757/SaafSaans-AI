@@ -1,6 +1,7 @@
 import type { PlanOutput } from "@/services/llm/types";
 import type { MessageItem } from "./types";
 
+/** POST the conversation to /api/chat and report the streamed reply chunk by chunk. */
 export async function readChatStream(
   messages: MessageItem[],
   planContext: PlanOutput | undefined,

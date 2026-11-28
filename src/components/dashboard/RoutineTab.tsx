@@ -7,6 +7,7 @@ type Props = {
   locale: Locale;
 };
 
+/** Time-blocked daily routine steps. */
 export function RoutineTab({ routine, locale }: Props) {
   const getLocationLabel = (loc: "indoor" | "outdoor" | "transit") => {
     if (loc === "indoor") return t(locale, "locationIndoor");
@@ -32,7 +33,7 @@ export function RoutineTab({ routine, locale }: Props) {
             <p className="text-sm text-ink">{item.action}</p>
           </div>
           {item.maskRecommended && (
-            <span className="inline-flex w-fit items-center rounded-control bg-teal/15 px-2.5 py-1 text-xs font-medium text-teal">
+            <span className="inline-flex w-fit items-center rounded-control bg-brand/15 px-2.5 py-1 text-xs font-medium text-brand">
               {t(locale, "maskRequired")}
             </span>
           )}

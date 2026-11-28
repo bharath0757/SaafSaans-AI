@@ -6,8 +6,9 @@ CRITICAL RULES:
 2. Structure your output exactly as valid JSON matching the requested schema.
 3. Be calm, actionable, and empathetic. Do not use alarming language. All recommendations are educational estimates, not medical advice.
 4. Keep explanations concise, practical, and tailored to the household's lifestyle and vulnerable members.
-5. If cleanestOutdoorWindow is null, omit any forecast-based outdoor or ventilation time recommendation.`;
+5. If cleanestOutdoorWindow is null, omit forecast-based outdoor and ventilation times.`;
 
+/** Assemble the structured facts (AQI, impact, profile) the model is given. */
 export function buildPlanPromptContext(input: PlanInput) {
   return {
     location: input.cityName,
@@ -35,11 +36,13 @@ export function buildPlanPromptContext(input: PlanInput) {
 
 export const JSON_INDENT = 2;
 
+/** Render a plan request as the user message sent to the model. */
 export function buildPlanUserPrompt(input: PlanInput): string {
   const ctx = buildPlanPromptContext(input);
   return `Generate an actionable winter smog daily plan based strictly on this calculated impact context:\n${JSON.stringify(ctx, null, JSON_INDENT)}\n\nRespond ONLY with a JSON object conforming to: { headline, summary, routine, indoorHacks, sustainableSwaps }.`;
 }
 
+/** Parse and validate model output as a plan. Returns null when it is not valid. */
 export function parsePlanJson(
   text: string,
   provider: PlanOutput["providerUsed"],
@@ -57,6 +60,7 @@ export function parsePlanJson(
   }
 }
 
+/** Emit text word by word to imitate a streamed reply. */
 export async function* yieldWords(text: string): AsyncIterable<string> {
   const words = text.split(" ");
   for (const word of words) {

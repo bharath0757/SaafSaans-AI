@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_HOUSEHOLD, householdProfileSchema } from "@/domain/household-profile";
 
 export const planRequestSchema = z.object({
   aqi: z.number().min(0).max(500),
@@ -18,33 +19,7 @@ export const planRequestSchema = z.object({
       label: "1:00 PM – 4:00 PM",
       avgAqi: 150,
     }),
-  profile: z
-    .object({
-      hasChildren: z.boolean().default(false),
-      hasElders: z.boolean().default(false),
-      hasRespiratoryCondition: z.boolean().default(false),
-      commuteMode: z
-        .enum(["walk", "cycle", "twoWheeler", "car", "bus", "metro"])
-        .default("twoWheeler"),
-      commuteDistanceKm: z.number().min(0).max(100).default(10),
-      cookingFuel: z.enum(["lpg", "induction", "biomass", "kerosene"]).default("lpg"),
-      homeType: z.enum(["sealed", "leaky"]).default("leaky"),
-      purifier: z.enum(["none", "small", "medium", "large"]).default("none"),
-      mask: z.enum(["none", "cloth", "surgical", "n95"]).default("none"),
-      budget: z.enum(["free", "low", "medium", "high"]).default("low"),
-    })
-    .default({
-      hasChildren: false,
-      hasElders: false,
-      hasRespiratoryCondition: false,
-      commuteMode: "twoWheeler",
-      commuteDistanceKm: 10,
-      cookingFuel: "lpg",
-      homeType: "leaky",
-      purifier: "none",
-      mask: "none",
-      budget: "low",
-    }),
+  profile: householdProfileSchema.default(DEFAULT_HOUSEHOLD),
 });
 
 export type PlanRequestBody = z.infer<typeof planRequestSchema>;

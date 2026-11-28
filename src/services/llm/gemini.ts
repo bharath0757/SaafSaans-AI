@@ -22,6 +22,15 @@ import {
 
 const HTTP_OK = 200;
 const DEFAULT_GEMINI_MODEL = "gemini-2.0-flash";
+const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
+
+/** Build the request URL and headers. The API key travels in a header, never in the URL. */
+function geminiRequest(model: string, apiKey: string) {
+  return {
+    url: `${GEMINI_BASE_URL}/${model}:generateContent`,
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+  };
+}
 
 function buildGeminiPayload(input: PlanInput) {
   const ctx = buildPlanPromptContext(input);
@@ -84,13 +93,13 @@ export class GeminiProvider implements LLMProvider {
     if (!env.GEMINI_API_KEY) return this.fallback.generatePlan(input);
 
     const model = env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`;
+    const { url, headers } = geminiRequest(model, env.GEMINI_API_KEY);
     const payload = buildGeminiPayload(input);
 
     try {
       const { text, status } = await safeFetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(payload),
       });
       if (status !== HTTP_OK) return this.fallback.generatePlan(input);
@@ -110,7 +119,7 @@ export class GeminiProvider implements LLMProvider {
     }
 
     const model = env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`;
+    const { url, headers } = geminiRequest(model, env.GEMINI_API_KEY);
     const sysPrompt = `${SYSTEM_PROMPT}\nPLAN CONTEXT:\n${JSON.stringify(planContext ?? {}, null, JSON_INDENT)}`;
     const payload = {
       system_instruction: { parts: [{ text: sysPrompt }] },
@@ -123,7 +132,7 @@ export class GeminiProvider implements LLMProvider {
     try {
       const { text, status } = await safeFetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(payload),
       });
       const reply = extractGeminiChatReply(text, status);

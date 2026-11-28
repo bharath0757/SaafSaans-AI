@@ -54,9 +54,9 @@ function PlanTabList({
             aria-controls={`panel-${tab.id}`}
             onClick={() => onSelect(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`rounded-control px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal ${
+            className={`rounded-control px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${
               isSelected
-                ? "border-b-2 border-teal bg-paper text-teal font-semibold"
+                ? "border-b-2 border-brand bg-paper text-brand font-semibold"
                 : "text-muted hover:text-ink"
             }`}
           >
@@ -91,6 +91,7 @@ function PlanTabPanel({
   );
 }
 
+/** Tabbed plan: daily routine, indoor hacks and sustainable swaps. */
 export function PlanTabs({ plan, locale = "en" }: Props) {
   const [activeTab, setActiveTab] = useState<TabId>("today");
 

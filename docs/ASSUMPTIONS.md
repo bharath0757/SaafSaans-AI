@@ -111,3 +111,31 @@ $$C_{i,\text{effective}} = \frac{C_i}{\text{Protection Factor}_{\text{mask}}}$$
 | **Induction**             | 10 / 50 / 150                                            | 300 / 500 / 800                                    |
 | **Biomass / Dung / Wood** | 2,000 / 5,000 / 10,000                                   | 2,000 / 3,500 / 5,000                              |
 | **Kerosene**              | 500 / 1,500 / 3,000                                      | 1,500 / 2,200 / 3,000                              |
+
+## Cigarette-equivalent (illustrative, community page only)
+
+- **Published rule:** Berkeley Earth, "Air Pollution and Cigarette Equivalence": one cigarette per day is
+  roughly equivalent to a day at 22 µg/m³ average PM2.5. It is a concentration-based rule of thumb derived
+  from mortality comparisons, and the authors describe it as rough.
+- **What the code does:** `src/domain/collective.ts` divides the community's avoided PM2.5 dose (µg) by
+  `CIGARETTE_EQUIVALENT_DOSE_UG` (220 µg). That dose figure is a project simplification, not a published
+  constant, so the "cigarettes avoided" number is for illustration and must not be read as a health claim.
+- **Open item:** replace the simplification with 22 µg/m³ multiplied by an explicitly sourced daily
+  breathing volume, then update the tests that pin the current output.
+
+## Known limitation: timed ventilation
+
+The catalogue action `timed-ventilation` sets `ventilationWindowOnly`, and `src/domain/impact.ts` merges that flag
+but does not model its effect, so the action contributes no change to the dose figures. Treat it as advice
+without a computed impact until the indoor model supports it.
+
+## Weather and gas readings (display only)
+
+- **Weather:** Open-Meteo forecast API, `current=temperature_2m,relative_humidity_2m,wind_speed_10m`
+  (Celsius, percent, km/h), rounded to whole numbers and cached for ten minutes. It is shown beside the reading
+  and is never used by the Impact Engine.
+- **Gases:** hourly `carbon_monoxide`, `sulphur_dioxide`, `nitrogen_dioxide` and `ozone` (µg/m³) from the Open-Meteo
+  air-quality API, shown as optional chart metrics. They do not change the AQI: the National AQI is still computed
+  from PM2.5 and PM10 only (see `src/domain/pollutants.ts`).
+- **Attribution:** both come from Open-Meteo under CC BY 4.0 and are credited in the footer. The data is modelled,
+  not measured by a sensor at the user's street.

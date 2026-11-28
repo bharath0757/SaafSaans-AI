@@ -6,13 +6,13 @@
  */
 
 /** Default room floor area in square meters (~40 m² for typical urban Delhi-NCR residential room). */
-export const DEFAULT_ROOM_FLOOR_AREA_M2 = 40;
+const DEFAULT_ROOM_FLOOR_AREA_M2 = 40;
 
 /** Default ceiling height in meters (2.7 m standard residential construction). */
-export const DEFAULT_CEILING_HEIGHT_M = 2.7;
+const DEFAULT_CEILING_HEIGHT_M = 2.7;
 
 /** Default room volume V in cubic meters (40 m² × 2.7 m = 108 m³). */
-export const DEFAULT_ROOM_VOLUME_M3 = 108;
+export const DEFAULT_ROOM_VOLUME_M3 = DEFAULT_ROOM_FLOOR_AREA_M2 * DEFAULT_CEILING_HEIGHT_M;
 
 /**
  * Penetration factor P for PM2.5 through building envelope (dimensionless, 0–1).

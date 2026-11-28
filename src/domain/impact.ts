@@ -17,7 +17,7 @@ import {
 import { transitCo2e } from "@/domain/transport";
 import type { ActionItem, HouseholdProfile, ActionPlanModifier } from "@/domain/actions";
 
-export type EstimateTier = "low" | "central" | "high";
+type EstimateTier = "low" | "central" | "high";
 
 export type ImpactMetrics = {
   readonly indoorPm25Before: number;

@@ -11,10 +11,21 @@ const config: Config = {
         ink: "var(--color-ink)",
         muted: "var(--color-muted)",
         line: "var(--color-line)",
-        teal: "var(--color-teal)",
+        brand: "var(--color-brand)",
+        alert: "var(--color-alert)",
         saffron: "var(--color-saffron)",
         "contrast-border": "var(--color-contrast-border)",
         "badge-border": "var(--color-badge-border)",
+        /** Ink for surfaces that stay light in dark mode (for example the white hero button). */
+        "on-light": tokens.colors.ink,
+        hero: {
+          good: tokens.hero.good,
+          satisfactory: tokens.hero.satisfactory,
+          moderate: tokens.hero.moderate,
+          poor: tokens.hero.poor,
+          "very-poor": tokens.hero.veryPoor,
+          severe: tokens.hero.severe,
+        },
         aqi: {
           good: tokens.aqi.good.color,
           satisfactory: tokens.aqi.satisfactory.color,
@@ -27,6 +38,10 @@ const config: Config = {
       fontFamily: {
         display: [...tokens.fonts.display],
         sans: [...tokens.fonts.sans],
+      },
+      fontWeight: {
+        semibold: "700",
+        bold: "800",
       },
       fontSize: {
         xs: [tokens.fontSize.xs[0], { ...tokens.fontSize.xs[1] }],
@@ -41,6 +56,10 @@ const config: Config = {
       borderRadius: {
         control: tokens.radii.control,
         surface: tokens.radii.surface,
+        card: tokens.radii.card,
+      },
+      boxShadow: {
+        soft: tokens.shadows.soft,
       },
       maxWidth: {
         prose: "70ch",

@@ -9,15 +9,18 @@ import {
   type HourlyAqiPoint,
   type BestOutdoorWindow,
   type AirQualitySummary,
+  type GasKey,
   AIR_QUALITY_ATTRIBUTION,
+  GAS_FIELDS,
 } from "./types";
 
 const COORDINATE_PRECISION_FACTOR = 10;
 const DAYTIME_START_HOUR = 10;
 const DAYTIME_END_HOUR = 18;
 const WINDOW_DURATION_HOURS = 3;
-const HOURS_IN_HALF_DAY = 12;
 const MS_PER_HOUR = 3_600_000;
+const HOURS_IN_HALF_DAY = 12;
+const HOURS_IN_DAY = 24;
 const MAX_HOURLY_POINTS = 24;
 const DEFAULT_FALLBACK_PM25 = 50;
 const DEFAULT_FALLBACK_PM10 = 80;
@@ -36,19 +39,22 @@ function parseHourFromIso(iso: string): number {
   return Number.isNaN(hour) ? DEFAULT_FALLBACK_HOUR : hour;
 }
 
+/** Format a 0-24 hour as 12-hour time: 0 and 24 are 12 AM, 12 is 12 PM. */
 function formatHourLabel(hour: number): string {
-  const displayHour = hour % HOURS_IN_HALF_DAY || HOURS_IN_HALF_DAY;
-  const suffix = hour >= HOURS_IN_HALF_DAY ? "PM" : "AM";
-  return `${displayHour}:00 ${suffix}`;
+  const suffix = hour >= HOURS_IN_HALF_DAY && hour < HOURS_IN_DAY ? "PM" : "AM";
+  const clockHour = hour % HOURS_IN_HALF_DAY === 0 ? HOURS_IN_HALF_DAY : hour % HOURS_IN_HALF_DAY;
+  return `${clockHour}:00 ${suffix}`;
 }
 
-export function findBestWindow(points: HourlyAqiPoint[]): BestOutdoorWindow | null {
+/** Find the cleanest complete three-hour stretch in the daytime forecast. */
+export function findBestWindow(points: HourlyAqiPoint[]): BestOutdoorWindow | undefined {
   const daytime = points.filter((p) => p.hour >= DAYTIME_START_HOUR && p.hour <= DAYTIME_END_HOUR);
-  let bestWindow: BestOutdoorWindow | null = null;
+  let bestWindow: BestOutdoorWindow | undefined;
   let minAqiSum = Number.POSITIVE_INFINITY;
 
   for (let i = 0; i <= daytime.length - WINDOW_DURATION_HOURS; i++) {
-    const first = daytime[i]!;
+    const first = daytime[i];
+    if (!first) continue;
     const startHour = first.hour;
     const startTime = Date.parse(first.time);
     const slice = daytime.slice(i, i + WINDOW_DURATION_HOURS);
@@ -75,18 +81,31 @@ export function findBestWindow(points: HourlyAqiPoint[]): BestOutdoorWindow | nu
   return bestWindow;
 }
 
+/** Collect the gas readings present for one hour (rounded). Returns undefined when there are none. */
+function readGases(data: OpenMeteoResponse, index: number): HourlyAqiPoint["gases"] {
+  const gases: Partial<Record<GasKey, number>> = {};
+  for (const [key, field] of Object.entries(GAS_FIELDS) as Array<
+    [GasKey, (typeof GAS_FIELDS)[GasKey]]
+  >) {
+    const value = data.hourly[field]?.[index];
+    if (value !== null && value !== undefined) gases[key] = Math.round(value);
+  }
+  return Object.keys(gases).length > 0 ? gases : undefined;
+}
+
+/** Convert Open-Meteo hourly arrays into AQI points. */
 export function buildHourlyPoints(data: OpenMeteoResponse): HourlyAqiPoint[] {
-  const count = Math.min(MAX_HOURLY_POINTS, data.hourly.time.length);
+  const times = data.hourly.time.slice(0, MAX_HOURLY_POINTS);
   const points: HourlyAqiPoint[] = [];
 
-  for (let i = 0; i < count; i++) {
-    const time = data.hourly.time[i] ?? "";
+  for (const [i, time] of times.entries()) {
     const pm25 = data.hourly.pm2_5[i] ?? undefined;
     const pm10 = data.hourly.pm10[i] ?? undefined;
     const aqiRes = computeAqi({ pm25, pm10 });
     if (aqiRes.dominant === "none") continue;
     const band = getAqiBand(aqiRes.aqi);
 
+    const gases = readGases(data, i);
     points.push({
       time,
       hour: parseHourFromIso(time),
@@ -94,6 +113,7 @@ export function buildHourlyPoints(data: OpenMeteoResponse): HourlyAqiPoint[] {
       pm10: Math.round(pm10 ?? 0),
       aqi: aqiRes.aqi,
       bandKey: band.key,
+      ...(gases ? { gases } : {}),
     });
   }
 
@@ -110,6 +130,7 @@ function resolvePollutantValue(
   return fallback;
 }
 
+/** Pick the current PM2.5 and PM10, falling back to the first hourly point, then to defaults. */
 export function extractCurrentPollutants(
   data: OpenMeteoResponse,
   firstHourly?: HourlyAqiPoint,
@@ -119,6 +140,7 @@ export function extractCurrentPollutants(
   return { pm25, pm10 };
 }
 
+/** Build the current AQI reading, band and action sentence from pollutant values. */
 export function buildCurrentReading(data: OpenMeteoResponse, firstHourly?: HourlyAqiPoint) {
   const { pm25, pm10 } = extractCurrentPollutants(data, firstHourly);
   const aqiRes = computeAqi({ pm25, pm10 });
@@ -135,6 +157,7 @@ export function buildCurrentReading(data: OpenMeteoResponse, firstHourly?: Hourl
   };
 }
 
+/** Turn an Open-Meteo response into the app's air-quality summary. */
 export function processOpenMeteoData(
   data: OpenMeteoResponse,
   lat: number,

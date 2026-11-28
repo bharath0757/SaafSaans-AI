@@ -27,7 +27,7 @@ function HomeTypeAndPurifier({
           id="home-type"
           value={profile.homeType}
           onChange={(e) => onChange({ homeType: e.target.value as HouseholdProfile["homeType"] })}
-          className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"
+          className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
         >
           <option value="leaky">{t(locale, "leaky")}</option>
           <option value="sealed">{t(locale, "sealed")}</option>
@@ -42,7 +42,7 @@ function HomeTypeAndPurifier({
           id="purifier-select"
           value={profile.purifier}
           onChange={(e) => onChange({ purifier: e.target.value as HouseholdProfile["purifier"] })}
-          className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"
+          className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
         >
           <option value="none">{t(locale, "purifierNone")}</option>
           <option value="small">{t(locale, "purifierSmall")}</option>
@@ -73,7 +73,7 @@ function MaskAndBudget({
           id="mask-select"
           value={profile.mask}
           onChange={(e) => onChange({ mask: e.target.value as HouseholdProfile["mask"] })}
-          className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"
+          className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
         >
           <option value="none">{t(locale, "maskNone")}</option>
           <option value="cloth">{t(locale, "maskCloth")}</option>
@@ -90,7 +90,7 @@ function MaskAndBudget({
           id="budget-select"
           value={profile.budget}
           onChange={(e) => onChange({ budget: e.target.value as HouseholdProfile["budget"] })}
-          className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"
+          className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
         >
           <option value="free">{t(locale, "budgetFree")}</option>
           <option value="low">{t(locale, "budgetLow")}</option>
@@ -102,6 +102,7 @@ function MaskAndBudget({
   );
 }
 
+/** Form fields for home type, air purifier and mask ownership. */
 export function HomeEquipmentFields({ locale, profile, onChange }: Props) {
   return (
     <div className="space-y-4">

@@ -6,21 +6,24 @@
 
 export const tokens = {
   colors: {
-    fog: "#F1F4F5",
+    fog: "#F1F7FC",
     paper: "#FFFFFF",
-    ink: "#11222C",
-    muted: "#3E5360",
-    line: "#C9D3D8",
-    teal: "#0B5D66",
+    ink: "#12304A",
+    muted: "#4A6277",
+    line: "#DCE6F0",
+    brand: "#1A6FC9",
+    /** Rose used for "needs attention" labels. */
+    alert: "#C2365F",
     saffron: "#8F4A00",
   },
   dark: {
-    fog: "#0E161A",
-    paper: "#152028",
-    ink: "#E8EEF1",
-    muted: "#A8B8C0",
-    line: "#2A3A42",
-    teal: "#3DB8C4",
+    fog: "#0B1622",
+    paper: "#12283A",
+    ink: "#E8F0F6",
+    muted: "#A9BCCB",
+    line: "#26405A",
+    brand: "#6DB3F2",
+    alert: "#FF9DB5",
     saffron: "#E09A4A",
   },
   highContrast: {
@@ -66,16 +69,31 @@ export const tokens = {
       max: 500,
     },
   },
+  /**
+   * Hero surface per AQI band. Decorative tint only: the band name, icon and number carry the meaning.
+   * White text must reach 4.5:1 on every one (asserted in tests/design).
+   */
+  hero: {
+    good: "#1B7A4B",
+    satisfactory: "#4C7A14",
+    moderate: "#8A5A00",
+    poor: "#B0461A",
+    veryPoor: "#C2365F",
+    severe: "#8E1B3A",
+  },
   fonts: {
+    /** Nunito (self-hosted, see src/app/fonts) with system fallbacks that cover Hindi and Telugu. */
     display: [
-      "Georgia",
-      "Cambria",
-      "Times New Roman",
-      "Noto Serif Devanagari",
-      "Noto Serif Telugu",
-      "serif",
+      "var(--font-nunito)",
+      "system-ui",
+      "Segoe UI",
+      "Nirmala UI",
+      "Noto Sans Devanagari",
+      "Noto Sans Telugu",
+      "sans-serif",
     ],
     sans: [
+      "var(--font-nunito)",
       "system-ui",
       "Segoe UI",
       "Nirmala UI",
@@ -110,16 +128,18 @@ export const tokens = {
     "16": "64px",
   },
   radii: {
-    control: "4px",
-    surface: "12px",
+    control: "12px",
+    surface: "20px",
+    card: "24px",
+  },
+  shadows: {
+    soft: "0 10px 40px rgba(18, 48, 74, 0.10)",
   },
   focus: {
     ringWidth: "3px",
     ringOffset: "3px",
-    ringColor: "#0B5D66",
+    ringColor: "#1A6FC9",
   },
 } as const;
 
 export type AqiBandKey = keyof typeof tokens.aqi;
-export type TokenColors = typeof tokens.colors;
-export type DarkTokenColors = typeof tokens.dark;

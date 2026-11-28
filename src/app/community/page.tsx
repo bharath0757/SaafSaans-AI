@@ -39,6 +39,7 @@ function resolveCommunityMetrics(airQuality: AirQualitySummary | null, impact?: 
   return { aqi, band, metrics };
 }
 
+/** Community page: simulate a neighbourhood's combined impact and print an action pack. */
 export default function CommunityPage() {
   const [locale, setLocale] = useState<Locale>("en");
   const [households, setHouseholds] = useState(50);
@@ -73,7 +74,7 @@ export default function CommunityPage() {
         <VulnerableRegistry />
 
         <div className="text-center print:hidden">
-          <Link href="/" className="text-xs font-semibold text-teal hover:underline">
+          <Link href="/" className="text-xs font-semibold text-brand hover:underline">
             ← Return to Personalized Household Plan
           </Link>
         </div>

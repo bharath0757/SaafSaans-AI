@@ -6,6 +6,9 @@
  */
 
 import { tokens, type AqiBandKey } from "@/design/tokens";
+import { MAX_AQI, MIN_AQI } from "./constants/breakpoints";
+
+export { MAX_AQI };
 
 export type AqiBand = {
   key: AqiBandKey;
@@ -18,9 +21,6 @@ export type AqiBand = {
 
 const BAND_ORDER: AqiBandKey[] = ["good", "satisfactory", "moderate", "poor", "veryPoor", "severe"];
 
-export const MAX_AQI = 500;
-export const MIN_AQI = 0;
-
 /**
  * Clamp an AQI value to the displayable National AQI range.
  */
@@ -29,19 +29,15 @@ export function clampAqi(value: number): number {
   return Math.min(MAX_AQI, Math.max(MIN_AQI, Math.round(value)));
 }
 
+const BANDS: readonly AqiBand[] = BAND_ORDER.map((key) => ({ key, ...tokens.aqi[key] }));
+
 /**
  * Resolve the National AQI band for a numeric index.
+ * The value is clamped and rounded first, so every input maps to exactly one band.
  */
 export function getAqiBand(aqi: number): AqiBand {
   const value = clampAqi(aqi);
-  for (const key of BAND_ORDER) {
-    const band = tokens.aqi[key];
-    if (value >= band.min && value <= band.max) {
-      return { key, ...band };
-    }
-  }
-  const severe = tokens.aqi.severe;
-  return { key: "severe", ...severe };
+  return BANDS.reduce((current, band) => (value > current.max ? band : current));
 }
 
 /**
@@ -78,6 +74,7 @@ export function defaultActionForBand(band: AqiBandKey): string {
   }
 }
 
+/** All National AQI bands, ordered from Good to Severe. */
 export function listAqiBands(): AqiBand[] {
   return BAND_ORDER.map((key) => ({ key, ...tokens.aqi[key] }));
 }

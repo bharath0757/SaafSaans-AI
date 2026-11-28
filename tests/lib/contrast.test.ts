@@ -11,8 +11,8 @@ describe("design token contrast - Light mode", () => {
     expect(contrastRatio(tokens.colors.ink, tokens.colors.paper)).toBeGreaterThanOrEqual(7);
   });
 
-  it("teal on paper meets WCAG AA for UI text", () => {
-    expect(contrastRatio(tokens.colors.teal, tokens.colors.paper)).toBeGreaterThanOrEqual(4.5);
+  it("brand on paper meets WCAG AA for UI text", () => {
+    expect(contrastRatio(tokens.colors.brand, tokens.colors.paper)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("adjacent AQI bands differ enough in luminance", () => {
@@ -53,8 +53,8 @@ describe("design token contrast - Dark mode", () => {
     expect(contrastRatio(tokens.dark.ink, tokens.dark.paper)).toBeGreaterThanOrEqual(7);
   });
 
-  it("dark mode: teal on paper meets WCAG AA for UI text (≥ 4.5:1)", () => {
-    expect(contrastRatio(tokens.dark.teal, tokens.dark.paper)).toBeGreaterThanOrEqual(4.5);
+  it("dark mode: brand on paper meets WCAG AA for UI text (≥ 4.5:1)", () => {
+    expect(contrastRatio(tokens.dark.brand, tokens.dark.paper)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("dark mode: muted on paper meets WCAG AA (≥ 4.5:1)", () => {

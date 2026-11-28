@@ -8,7 +8,7 @@ import { te } from "./te";
 
 export type Locale = "en" | "hi" | "te";
 
-export const dictionaries = {
+const dictionaries = {
   en,
   hi,
   te,

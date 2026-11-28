@@ -1,50 +1,8 @@
 import { describe, expect, it, afterEach } from "vitest";
 import { RuleBasedPlanner } from "@/services/llm/rule-based";
-import { planOutputSchema, type PlanInput, type LLMProvider } from "@/services/llm/types";
+import { planOutputSchema, type LLMProvider } from "@/services/llm/types";
 import { getLlmProvider, setCustomLlmProvider } from "@/services/llm/provider";
-import { ACTIONS } from "@/domain/actions";
-import { computeImpact } from "@/domain/impact";
-
-const testInput: PlanInput = {
-  profile: {
-    hasChildren: true,
-    hasElders: false,
-    hasRespiratoryCondition: false,
-    commuteMode: "twoWheeler",
-    commuteDistanceKm: 12,
-    cookingFuel: "lpg",
-    homeType: "leaky",
-    purifier: "none",
-    mask: "none",
-    budget: "low",
-  },
-  aqi: 320,
-  bandLabel: "Very Poor",
-  cityName: "Delhi",
-  bestWindow: {
-    startHour: 13,
-    endHour: 16,
-    label: "1:00 PM – 4:00 PM",
-    avgAqi: 180,
-  },
-  impact: computeImpact(
-    {
-      hasChildren: true,
-      hasElders: false,
-      hasRespiratoryCondition: false,
-      commuteMode: "twoWheeler",
-      commuteDistanceKm: 12,
-      cookingFuel: "lpg",
-      homeType: "leaky",
-      purifier: "none",
-      mask: "none",
-      budget: "low",
-    },
-    240,
-    ACTIONS.slice(0, 3),
-  ),
-  applicableActions: ACTIONS.slice(0, 3),
-};
+import { testPlanInput as testInput } from "../helpers/plan-input";
 
 describe("LLM Services & Rule-Based Planner", () => {
   afterEach(() => {

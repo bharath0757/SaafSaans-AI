@@ -7,6 +7,7 @@ type Props = {
   locale: Locale;
 };
 
+/** Sustainable swaps with the CO2e each one saves. */
 export function SwapsTab({ swaps, locale }: Props) {
   return (
     <div className="grid gap-4 md:grid-cols-2">

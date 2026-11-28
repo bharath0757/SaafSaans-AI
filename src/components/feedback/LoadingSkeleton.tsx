@@ -5,6 +5,7 @@ type Props = {
   locale?: Locale;
 };
 
+/** Placeholder shown while data loads, announced to assistive technology. */
 export function LoadingSkeleton({ locale = "en" }: Props) {
   return (
     <div

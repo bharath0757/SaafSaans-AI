@@ -60,6 +60,7 @@ function CollectiveMetricGrid({ impact }: { impact: CollectiveImpact }) {
   );
 }
 
+/** Controls and results for estimating a community's combined exposure reduction. */
 export function CollectiveSimulator({ households, impact, onChangeHouseholds }: Props) {
   return (
     <section
@@ -77,7 +78,7 @@ export function CollectiveSimulator({ households, impact, onChangeHouseholds }: 
         </div>
         <div className="flex items-center gap-3 print:hidden">
           <label htmlFor="households-slider" className="text-xs font-semibold text-ink">
-            Households: <span className="font-mono text-sm text-teal">{households}</span>
+            Households: <span className="font-mono text-sm text-brand">{households}</span>
           </label>
           <input
             id="households-slider"
@@ -87,7 +88,7 @@ export function CollectiveSimulator({ households, impact, onChangeHouseholds }: 
             step={5}
             value={households}
             onChange={(e) => onChangeHouseholds(Number(e.target.value))}
-            className="h-2 w-32 cursor-pointer accent-teal"
+            className="h-2 w-32 cursor-pointer accent-brand"
           />
         </div>
       </div>

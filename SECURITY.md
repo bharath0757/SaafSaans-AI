@@ -21,7 +21,7 @@ We aim to acknowledge within 7 days.
 
 ## Security model (Phase 1)
 
-- **No accounts.** Household profiles (Phase 4+) stay in the browser.
+- **No accounts, no server-side storage.** Household profiles are saved only in the browser. They are sent per request to `/api/plan` to compute a plan, used in memory, and never stored or logged (the logger redacts health fields).
 - **Secrets** only in server environment variables; redacted from logs.
 - **CSP** with per-request nonce (`src/proxy.ts`) plus static headers (`config/security-headers.mjs`).
 - **Zod** validation on `/api/health` responses and env parsing.

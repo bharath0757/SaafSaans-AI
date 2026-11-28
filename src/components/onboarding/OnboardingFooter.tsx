@@ -10,13 +10,14 @@ type Props = {
   onSkip: () => void;
 };
 
+/** Back, next and save controls for the onboarding wizard. */
 export function OnboardingFooter({ locale, step, onBack, onNext, onSave, onSkip }: Props) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
       <button
         type="button"
         onClick={onSkip}
-        className="text-sm font-medium text-muted hover:text-ink focus-visible:outline focus-visible:outline-teal"
+        className="text-sm font-medium text-muted hover:text-ink focus-visible:outline focus-visible:outline-brand"
       >
         {t(locale, "skipDefaults")}
       </button>
@@ -25,7 +26,7 @@ export function OnboardingFooter({ locale, step, onBack, onNext, onSave, onSkip 
           <button
             type="button"
             onClick={onBack}
-            className="rounded-control border border-line bg-paper px-4 py-2 text-sm font-medium text-ink hover:bg-fog focus-visible:outline focus-visible:outline-teal"
+            className="rounded-control border border-line bg-paper px-4 py-2 text-sm font-medium text-ink hover:bg-fog focus-visible:outline focus-visible:outline-brand"
           >
             {t(locale, "back")}
           </button>
@@ -34,7 +35,7 @@ export function OnboardingFooter({ locale, step, onBack, onNext, onSave, onSkip 
           <button
             type="button"
             onClick={onNext}
-            className="rounded-control bg-teal px-4 py-2 text-sm font-medium text-paper hover:opacity-90 focus-visible:outline focus-visible:outline-teal"
+            className="rounded-control bg-brand px-4 py-2 text-sm font-medium text-paper hover:opacity-90 focus-visible:outline focus-visible:outline-brand"
           >
             {t(locale, "next")}
           </button>
@@ -42,7 +43,7 @@ export function OnboardingFooter({ locale, step, onBack, onNext, onSave, onSkip 
           <button
             type="button"
             onClick={onSave}
-            className="rounded-control bg-teal px-4 py-2 text-sm font-medium text-paper hover:opacity-90 focus-visible:outline focus-visible:outline-teal"
+            className="rounded-control bg-brand px-4 py-2 text-sm font-medium text-paper hover:opacity-90 focus-visible:outline focus-visible:outline-brand"
           >
             {t(locale, "saveProfile")}
           </button>

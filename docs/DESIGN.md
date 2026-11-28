@@ -17,10 +17,41 @@ SaafSaans rejects the alarmist paradigm in favor of an **answer-first, calm, con
 1. **Answer First**: Users should not need to decipher microgram concentrations or sub-index curves to know what to do right now. The application immediately surfaces a clear, one-sentence action headline at the very top of the page.
 2. **Context & Clarity**: Abstract numbers (e.g. AQI 312) are anchored in 24-hour temporal trajectories, identifying the cleanest daytime outdoor window and breaking down exposure by micro-environments (home, transit, work).
 3. **Actionability Over Alarm**: Every warning is paired with practical, cost-tiered interventions (free habit shifts, low-cost room sealing, medium-cost DIY air purification, and sustainable transit swaps).
-4. **Calm Aesthetic**: A restrained, editorial palette inspired by morning fog, high-grade newsprint, deep charcoal ink, and subtle teal/saffron accents.
+4. **Calm, friendly look**: A clear navy, sky-blue and pale-sky palette with soft cards and gentle motion (see 1a), never flashing and never alarm-red walls.
 5. **Universal Inclusion**: Uncompromising accessibility for color-vision deficiency (CVD), Windows High Contrast Mode (`forced-colors`), screen readers, keyboard-only navigation, and multilingual scripts (English, Hindi, Telugu).
 
 ---
+
+## 1a. Design update: the lively redesign
+
+The first release was deliberately restrained. Feedback asked for a livelier, friendlier look in the spirit of
+well-known AQI sites, so the interface was rebuilt to match the design canvas. The calm principles above still
+govern content and behaviour: answer first, plain words, nothing important carried by colour alone.
+
+| Area      | Now                                                                                                                                                                                                  |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Palette   | Deep navy text (`ink`), sky blue (`brand`) for actions, a rose `alert` for attention labels, on a pale-sky page with white cards. Each has a dark-mode value. All text pairs are tested for WCAG AA. |
+| Type      | Nunito (Latin), self-hosted with `next/font/local`, so the strict CSP (`font-src 'self'`) is unchanged. System fonts cover Hindi and Telugu.                                                         |
+| Shape     | Pill controls, 20 px surfaces, 24 px cards and one soft shadow (`shadow-soft`).                                                                                                                      |
+| Header    | Wordmark with its Hindi name, a city search, navigation, a language pill and the Ask SaafSaans button. The button is a single element: floating on phones, in the header from `md` up.               |
+| Live card | A white card holds the page `h1` ("Real-time air quality"), the place and time, and "Locate me". Inside is the hero, tinted by the AQI band (`tokens.hero`, white text at least 5:1).                |
+| Hero      | LIVE chip, large animated AQI, band chip with its shape icon, PM2.5 and PM10, scale with a knob and band names, weather card, skyline, drifting clouds and the mascot.                               |
+| Mascot    | Original character, decorative (`aria-hidden`): relaxed in clean air, masked and worried in smog. The "How the family feels" card shows three of its states.                                         |
+| Actions   | Three cards under the live card: now (a heading, `#verdict-heading`), the next routine step, and the best window to go out (left out on a flat day with none).                                       |
+| Hourly    | One white card with metric pills and tall bars. Pills: AQI, PM2.5, PM10, plus CO, SO2, NO2 and O3 only when the provider supplied them. A table view stays available.                                |
+| Impact    | One card with before/after bars and a large reduction figure (decorative; the sentence beside it is the readable version).                                                                           |
+| Motion    | The AQI counts up, bars grow in, sections rise in turn, clouds and mascot move gently. CSS or one small hook; reduced motion shows final values at once and stops ambient animation.                 |
+
+Not built, on purpose: a map and a weather tab. The design mockup showed them, but they are not features, and the
+interface only shows what the product does.
+
+Unchanged: nonce-based CSP (animation delays and bar sizes are set from client code, which the CSP allows),
+forced-colors and print support (decorative art is removed, and the hero prints black on white), and the 150 KB
+first-load budget.
+
+Verification: unit tests for every new piece, plus `e2e/design-contrast.spec.ts` (axe including colour contrast
+for every AQI band in light and dark, landmarks, reduced motion, CSP) and `e2e/design-features.spec.ts` (weather,
+gas pills, header search, Locate me, mobile navigation and overflow).
 
 ## 2. Benchmark Pattern Synthesis (The 8 Design References)
 
@@ -33,7 +64,7 @@ The interface patterns in SaafSaans are synthesized from rigorous analysis of ei
   - Clear separation between the right-now verdict hero and the 24-hour hourly trajectory.
   - Micro-environment segmentation (indoor home, transit, outdoor) reflecting the reality of urban Indian exposure.
 - **Adapted**: Replaced Airly's heavy reliance on proprietary colored rings with a clean horizontal linear ladder scale.
-- **Rejected**: Avoided dense multi-pollutant telemetry walls (NO2, SO2, CO, O3) on the primary screen. In India, PM2.5 and PM10 drive >95% of high-smog days; extraneous pollutants are relegated to secondary disclosures.
+- **Rejected**: Avoided dense multi-pollutant telemetry walls on the primary screen. Gas readings (CO, SO2, NO2, O3) are optional pills that switch the hourly chart and appear only when the provider has data; PM2.5 and PM10 stay the primary readings.
 
 ### 2.2 AQI Me
 
@@ -69,7 +100,7 @@ The interface patterns in SaafSaans are synthesized from rigorous analysis of ei
   - Strict two-radii rule: 4px for interactive controls (buttons, inputs, chips) and 12px for content surfaces and cards.
   - Calm paper/fog background tones (`#F1F4F5`, `#FFFFFF`).
 - **Adapted**: Optimized the system font stack to seamlessly fall back to Nirmala UI, Noto Sans Devanagari, and Noto Sans Telugu for Indic scripts without downloading multi-megabyte web fonts.
-- **Rejected**: Avoided Google's 3D cartoon frog/weather mascots.
+- **Rejected**: Avoided Google's 3D cartoon frog/weather mascots. (Later amended: a small, original 2D mascot was added to the hero; see section 1a.)
 
 ### 2.6 SCAQMD (South Coast Air Quality Management District) Accessible Scale
 
@@ -162,12 +193,13 @@ Air pollution is stressful enough. The color palette provides psychological reas
 
 The central visual anchor is the **AQI Ladder**: a continuous horizontal bar spanning 0 to 500 across the 6 CPCB bands. A sliding physical marker (`bg-ink ring-2 ring-paper`) pinpoints the exact current reading, immediately showing how close the air is to the next clean or dangerous threshold.
 
-### 3.6 Two-Radii System
+### 3.6 Radii System
 
-To prevent visual dissonance, only two border radii are permitted:
+To prevent visual dissonance, only a few border radii are permitted (the 24px card radius was added with the lively hero, see section 1a):
 
 - `rounded-control` (`4px`): Used on buttons, input fields, checkboxes, tabs, and tag pills.
-- `rounded-surface` (`12px`): Used on cards, dialogs, drawers, and major container sections.
+- `rounded-surface` (`12px`): Used on dialogs, drawers, and secondary container sections.
+- `rounded-card` (`24px`): Used on the verdict hero and primary dashboard cards, with `shadow-soft`.
 
 ### 3.7 Zero-Remote-Font Typography
 

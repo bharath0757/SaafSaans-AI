@@ -56,10 +56,9 @@ export function subIndex(concentration: number, breakpoints: readonly Breakpoint
   if (!last) return NaN;
   if (concentration > last.concHi) return MAX_AQI;
 
-  for (let i = 0; i < breakpoints.length; i++) {
-    const bp = breakpoints[i]!;
+  for (const [index, bp] of breakpoints.entries()) {
     if (concentration >= bp.concLo) {
-      const result = interpolateSegment(concentration, bp, breakpoints[i + 1]);
+      const result = interpolateSegment(concentration, bp, breakpoints[index + 1]);
       if (result !== null) return result;
     }
   }

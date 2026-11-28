@@ -245,7 +245,7 @@ test.describe("Tier 4: Real-World Delhi Smog Application Scenarios (@tier4)", ()
 
     // Scale slider to 200 households
     await slider.fill("200");
-    await expect(page.locator("span.font-mono.text-teal")).toHaveText("200");
+    await expect(page.locator("span.font-mono.text-brand")).toHaveText("200");
 
     // Projected 4 community metrics scale up
     await expect(page.getByText(/PM2.5 Avoided/i)).toBeVisible();

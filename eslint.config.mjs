@@ -16,6 +16,8 @@ const config = [
       "out/**",
       "playwright-report/**",
       "test-results/**",
+      ".stryker-tmp/**",
+      "reports/**",
     ],
   },
   js.configs.recommended,
@@ -28,7 +30,7 @@ const config = [
     },
     rules: {
       ...jsxA11y.configs.strict.rules,
-      "no-console": ["warn", { allow: ["warn", "error"] }],
+      "no-console": ["warn", { allow: ["info", "warn", "error"] }],
       complexity: ["error", 8],
       "max-lines-per-function": ["error", { max: 50, skipBlankLines: true, skipComments: true }],
       "max-params": ["error", 4],

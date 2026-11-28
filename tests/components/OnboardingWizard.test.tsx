@@ -47,6 +47,11 @@ describe("OnboardingWizard", () => {
     );
   });
 
+  it("has no serious axe violations", async () => {
+    const { container } = render(<OnboardingWizard locale="en" onComplete={vi.fn()} />);
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
   it("ignores city search responses from superseded and cleared queries", async () => {
     function pendingResponse() {
       let resolve!: (response: Response) => void;
@@ -90,11 +95,5 @@ describe("OnboardingWizard", () => {
     } finally {
       fetchMock.mockRestore();
     }
-  });
-
-  it("has no serious axe violations", async () => {
-    const { container } = render(<OnboardingWizard locale="en" onComplete={vi.fn()} />);
-    const results = await axe(container);
-    expect(results).toHaveNoViolations();
   });
 });

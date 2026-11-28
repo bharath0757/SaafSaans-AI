@@ -86,7 +86,7 @@ function ChatDrawerHeader({
         type="button"
         onClick={onClose}
         aria-label={closeLabel}
-        className="rounded-control p-1.5 text-muted hover:bg-surface hover:text-ink focus:outline-none focus:ring-2 focus:ring-teal"
+        className="rounded-control p-1.5 text-muted hover:bg-surface hover:text-ink focus:outline-none focus:ring-2 focus:ring-brand"
       >
         ✕
       </button>
@@ -94,6 +94,7 @@ function ChatDrawerHeader({
   );
 }
 
+/** Accessible modal drawer for asking air-quality questions, grounded in the current plan. */
 export function ChatDrawer({ isOpen, onClose, locale, planContext }: Props) {
   const { messages, isStreaming, sendMessage } = useChatMessages(planContext);
 

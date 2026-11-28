@@ -10,13 +10,14 @@ type Props = {
   onPrint: () => void;
 };
 
+/** Header for the community page with city, current AQI band and a print action. */
 export function CommunityHeader({ locale, cityName, aqi, band, onPrint }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 rounded-control border border-line bg-paper px-3 py-2 text-sm font-semibold text-ink hover:bg-surface focus:outline-none focus:ring-2 focus:ring-teal"
+          className="inline-flex items-center gap-1.5 rounded-control border border-line bg-paper px-3 py-2 text-sm font-semibold text-ink hover:bg-surface focus:outline-none focus:ring-2 focus:ring-brand"
         >
           <span aria-hidden="true">←</span>
           <span>{t(locale, "backToDashboard")}</span>
@@ -24,7 +25,7 @@ export function CommunityHeader({ locale, cityName, aqi, band, onPrint }: Props)
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center gap-1.5 rounded-control bg-teal px-4 py-2 text-sm font-semibold text-paper shadow-sm hover:bg-teal-hover focus:outline-none focus:ring-2 focus:ring-teal"
+          className="inline-flex items-center gap-1.5 rounded-control bg-brand px-4 py-2 text-sm font-semibold text-paper shadow-sm hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand"
         >
           <span aria-hidden="true">🖨️</span>
           <span>{t(locale, "printPack")}</span>
@@ -34,7 +35,7 @@ export function CommunityHeader({ locale, cityName, aqi, band, onPrint }: Props)
       <header className="border-b border-line pb-4 print:border-ink">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-teal print:text-ink">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand print:text-ink">
               SaafSaans Clean Air Coalition
             </span>
             <h1 className="font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">

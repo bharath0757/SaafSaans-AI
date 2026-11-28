@@ -6,9 +6,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiRateLimiter } from "@/lib/rate-limit";
-import { AppError } from "@/lib/errors";
 import { searchCities } from "@/services/geocoding";
-import { checkRateLimit, handleRouteError } from "../_lib/api-helpers";
+import { checkRateLimit, handleRouteError, parseOrBadRequest } from "../_lib/api-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -16,15 +15,13 @@ const querySchema = z.object({
   q: z.string().trim().min(2, "Search query must be at least 2 characters").max(60),
 });
 
+/** GET /api/geocode?q: city suggestions for the location picker. */
 export async function GET(request: Request): Promise<Response> {
   try {
     const { remaining } = checkRateLimit(request.headers, apiRateLimiter);
     const { searchParams } = new URL(request.url);
-    const parsed = querySchema.safeParse({ q: searchParams.get("q") });
-    if (!parsed.success) {
-      throw new AppError("BAD_REQUEST", parsed.error.issues[0]?.message ?? "Invalid query", 400);
-    }
-    const cities = await searchCities(parsed.data.q);
+    const { q } = parseOrBadRequest(querySchema, { q: searchParams.get("q") }, "Invalid query");
+    const cities = await searchCities(q);
     return NextResponse.json(
       { results: cities },
       {

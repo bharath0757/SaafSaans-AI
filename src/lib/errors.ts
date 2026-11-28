@@ -22,6 +22,7 @@ export class AppError extends Error {
   }
 }
 
+/** Shape an AppError as the public JSON error body. */
 export function toErrorResponse(error: AppError): {
   error: { code: ErrorCode; message: string };
 } {

@@ -1,7 +1,6 @@
+import { processOpenMeteoData } from "@/services/air-quality/transform";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { getAirQuality, roundCoordinate, AIR_QUALITY_ATTRIBUTION } from "@/services/air-quality";
-
-import { processOpenMeteoData } from "@/services/air-quality/transform";
 
 const mockOpenMeteoPayload = {
   latitude: 28.6,
@@ -69,6 +68,20 @@ describe("Air Quality Service", () => {
     expect(summary.bestWindow?.avgAqi).toBeGreaterThan(0);
   });
 
+  it("serves stale data when upstream service fails if previously cached", async () => {
+    // First call succeeds and caches
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify(mockOpenMeteoPayload), { status: 200 }),
+    );
+    await getAirQuality(19.076, 72.877);
+
+    // Second call fails
+    vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("Network error"));
+    const staleResult = await getAirQuality(19.076, 72.877);
+
+    expect(staleResult).toBeDefined();
+    expect(staleResult.coordinates.latitude).toBe(19.1);
+  });
   it("labels a noon forecast window as PM", () => {
     const summary = processOpenMeteoData(
       {
@@ -101,21 +114,6 @@ describe("Air Quality Service", () => {
     );
 
     expect(summary.hourly.map((point) => point.hour)).toEqual([10, 12, 13]);
-    expect(summary.bestWindow).toBeNull();
-  });
-
-  it("serves stale data when upstream service fails if previously cached", async () => {
-    // First call succeeds and caches
-    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      new Response(JSON.stringify(mockOpenMeteoPayload), { status: 200 }),
-    );
-    await getAirQuality(19.076, 72.877);
-
-    // Second call fails
-    vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("Network error"));
-    const staleResult = await getAirQuality(19.076, 72.877);
-
-    expect(staleResult).toBeDefined();
-    expect(staleResult.coordinates.latitude).toBe(19.1);
+    expect(summary.bestWindow).toBeUndefined();
   });
 });

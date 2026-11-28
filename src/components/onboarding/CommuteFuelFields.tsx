@@ -39,7 +39,7 @@ function CookingFuelField({
         id="cooking-fuel"
         value={value}
         onChange={(e) => onChange(e.target.value as HouseholdProfile["cookingFuel"])}
-        className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"
+        className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
       >
         <option value="lpg">{t(locale, "lpg")}</option>
         <option value="induction">{t(locale, "induction")}</option>
@@ -50,6 +50,7 @@ function CookingFuelField({
   );
 }
 
+/** Form fields for commute mode and distance, and cooking fuel. */
 export function CommuteFuelFields({ locale, profile, onChange }: Props) {
   return (
     <div className="space-y-4">
@@ -61,7 +62,7 @@ export function CommuteFuelFields({ locale, profile, onChange }: Props) {
           id="commute-mode"
           value={profile.commuteMode}
           onChange={(e) => onChange({ commuteMode: e.target.value as TransportKey })}
-          className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"
+          className="mt-1 w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
         >
           {COMMUTE_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -83,7 +84,7 @@ export function CommuteFuelFields({ locale, profile, onChange }: Props) {
           step={1}
           value={profile.commuteDistanceKm}
           onChange={(e) => onChange({ commuteDistanceKm: Number(e.target.value) })}
-          className="mt-1 w-full accent-teal"
+          className="mt-1 w-full accent-brand"
         />
       </div>
 

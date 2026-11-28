@@ -12,6 +12,7 @@ import {
   type HourlyAqiPoint,
   type BestOutdoorWindow,
   type AirQualitySummary,
+  type WeatherSummary,
   AIR_QUALITY_ATTRIBUTION,
 } from "./air-quality/types";
 import { roundCoordinate, processOpenMeteoData } from "./air-quality/transform";
@@ -23,6 +24,7 @@ export {
   type HourlyAqiPoint,
   type BestOutdoorWindow,
   type AirQualitySummary,
+  type WeatherSummary,
 };
 
 const MS_PER_SECOND = 1000;
@@ -51,7 +53,7 @@ export async function getAirQuality(rawLat: number, rawLon: number): Promise<Air
     return cached.value;
   }
 
-  const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10,pm2_5&hourly=pm10,pm2_5&timezone=auto&forecast_days=2`;
+  const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10,pm2_5&hourly=pm10,pm2_5,carbon_monoxide,sulphur_dioxide,nitrogen_dioxide,ozone&timezone=auto&forecast_days=2`;
 
   try {
     const { text, status } = await safeFetch(url);

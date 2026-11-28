@@ -9,6 +9,7 @@ const SUGGESTIONS = [
   "How can I build an affordable Corsi-Rosenthal box?",
 ];
 
+/** Starter questions shown before the conversation begins. */
 export function ChatSuggestedPrompts({ onSelectPrompt, disabled }: Props) {
   return (
     <div className="border-t border-line bg-surface/60 px-4 py-3">
@@ -20,7 +21,7 @@ export function ChatSuggestedPrompts({ onSelectPrompt, disabled }: Props) {
             type="button"
             disabled={disabled}
             onClick={() => onSelectPrompt(s)}
-            className="rounded-full border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink transition hover:border-teal hover:text-teal disabled:opacity-50"
+            className="rounded-full border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink transition hover:border-brand hover:text-brand disabled:opacity-50"
           >
             {s}
           </button>

@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/dictionaries";
 import { t } from "@/i18n/dictionaries";
 import type { HouseholdProfile } from "@/domain/actions";
 import { type UserLocation, DEFAULT_LOCATION, DEFAULT_PROFILE } from "./types";
+import { STORAGE_KEYS, writeStored } from "@/lib/stored-state";
 import { StepLocation } from "./StepLocation";
 import { StepHousehold } from "./StepHousehold";
 import { StepHabits } from "./StepHabits";
@@ -17,13 +18,9 @@ type Props = {
   onComplete: (profile: HouseholdProfile, location: UserLocation) => void;
 };
 
-function saveToStorage(p: HouseholdProfile, loc: UserLocation) {
-  try {
-    localStorage.setItem("saafsaans_profile", JSON.stringify(p));
-    localStorage.setItem("saafsaans_location", JSON.stringify(loc));
-  } catch {
-    // Ignore localStorage unavailable in SSR / strict sandbox
-  }
+function saveToStorage(profile: HouseholdProfile, location: UserLocation) {
+  writeStored(STORAGE_KEYS.profile, profile);
+  writeStored(STORAGE_KEYS.location, location);
 }
 
 function OnboardingHeader({
@@ -50,7 +47,7 @@ function OnboardingHeader({
           type="button"
           onClick={onClose}
           aria-label={t(locale, "close")}
-          className="rounded-control p-1 text-muted hover:text-ink focus-visible:outline focus-visible:outline-teal"
+          className="rounded-control p-1 text-muted hover:text-ink focus-visible:outline focus-visible:outline-brand"
         >
           ✕
         </button>
@@ -97,6 +94,7 @@ function StepContent({
   );
 }
 
+/** Modal multi-step onboarding that sets the location and household profile. */
 export function OnboardingWizard({
   locale,
   initialProfile = DEFAULT_PROFILE,

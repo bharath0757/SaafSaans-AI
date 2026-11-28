@@ -4,6 +4,7 @@ type Props = {
   messages: MessageItem[];
 };
 
+/** Chronological list of chat messages. */
 export function ChatMessageList({ messages }: Props) {
   return (
     <div
@@ -22,7 +23,9 @@ export function ChatMessageList({ messages }: Props) {
             </div>
             <div
               className={`max-w-[85%] rounded-card px-4 py-3 text-sm leading-relaxed shadow-sm ${
-                isUser ? "bg-teal text-paper font-medium" : "border border-line bg-surface text-ink"
+                isUser
+                  ? "bg-brand text-paper font-medium"
+                  : "border border-line bg-surface text-ink"
               }`}
             >
               {m.content}

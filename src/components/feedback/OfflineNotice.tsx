@@ -23,6 +23,7 @@ function getServerSnapshot() {
   return true;
 }
 
+/** Banner shown only while the browser is offline. */
 export function OfflineNotice({ locale = "en" }: Props) {
   const isOnline = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 

@@ -4,28 +4,35 @@
 
 :root {
   color-scheme: light;
-  --color-fog: #f1f4f5;
+  --color-fog: #f1f7fc;
   --color-paper: #ffffff;
-  --color-ink: #11222c;
-  --color-muted: #3e5360;
-  --color-line: #c9d3d8;
-  --color-teal: #0b5d66;
+  --color-ink: #12304a;
+  --color-muted: #4a6277;
+  --color-line: #dce6f0;
+  --color-brand: #1a6fc9;
+  --color-alert: #c2365f;
   --color-saffron: #8f4a00;
   --color-contrast-border: transparent;
   --color-badge-border: rgba(17, 34, 44, 0.15);
 }
 
 @media (prefers-color-scheme: dark) {
+  /* Dark band colours are deep; a hairline edge keeps bars readable against the dark card. */
+  .visualization-bar {
+    box-shadow: 0 0 0 1px rgba(232, 240, 246, 0.35);
+  }
+
   :root {
     color-scheme: dark;
-    --color-fog: #0e161a;
-    --color-paper: #152028;
-    --color-ink: #e8eef1;
-    --color-muted: #a8b8c0;
-    --color-line: #2a3a42;
-    --color-teal: #3db8c4;
+    --color-fog: #0b1622;
+    --color-paper: #12283a;
+    --color-ink: #e8f0f6;
+    --color-muted: #a9bccb;
+    --color-line: #26405a;
+    --color-brand: #6db3f2;
+    --color-alert: #ff9db5;
     --color-saffron: #e09a4a;
-    --color-contrast-border: #2a3a42;
+    --color-contrast-border: #26405a;
     --color-badge-border: rgba(232, 238, 241, 0.25);
   }
 
@@ -42,7 +49,8 @@
     --color-ink: CanvasText;
     --color-muted: GrayText;
     --color-line: ButtonBorder;
-    --color-teal: Highlight;
+    --color-brand: Highlight;
+    --color-alert: LinkText;
     --color-saffron: LinkText;
     --color-contrast-border: ButtonBorder;
     --color-badge-border: ButtonBorder;
@@ -94,12 +102,144 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-teal);
+  outline: 3px solid var(--color-brand);
   outline-offset: 3px;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Keyboard focus must stay visible on the coloured hero. */
+.verdict-hero :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---- Motion: entrance and ambient animation. Nothing here carries information. ---- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(72px);
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes puff {
+  0% {
+    opacity: 0.7;
+    transform: translate(0, 0) scale(0.6);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(22px, -46px) scale(1.5);
+  }
+}
+
+@keyframes sweat {
+  0% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@layer utilities {
+  .animate-rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .animate-grow-y {
+    transform-origin: bottom;
+    animation: grow-y 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .animate-grow-x {
+    transform-origin: left;
+    animation: grow-x 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .animate-drift {
+    animation: drift 20s linear infinite alternate;
+  }
+
+  .animate-bob {
+    animation: bob 3s ease-in-out infinite;
+  }
+
+  .animate-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 4.5s infinite;
+  }
+
+  .animate-puff {
+    animation: puff 4s ease-out infinite;
+  }
+
+  .animate-sweat {
+    animation: sweat 2.4s ease-in infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drift,
+  .animate-bob,
+  .animate-blink,
+  .animate-puff,
+  .animate-sweat {
+    animation: none !important;
+  }
+}
+
+/* Decorative art is dropped where it cannot help: high-contrast mode and print. */
+@media (forced-colors: active) {
+  .decorative {
+    display: none;
+  }
 }
 
 @media print {
@@ -138,4 +278,22 @@ body {
     text-decoration: none !important;
     color: #000000 !important;
   }
+
+  .decorative {
+    display: none !important;
+  }
+
+  .verdict-hero,
+  .verdict-hero * {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+/* Preserve joined letterforms in the Indic interfaces. */
+:lang(hi),
+:lang(hi) *,
+:lang(te),
+:lang(te) * {
+  letter-spacing: normal !important;
 }

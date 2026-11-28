@@ -7,6 +7,7 @@ type Props = {
   locale?: Locale;
 };
 
+/** Label shown when the displayed data may be out of date, with its timestamp. */
 export function StaleIndicator({ isStale, timestamp, locale = "en" }: Props) {
   if (!isStale) return null;
 

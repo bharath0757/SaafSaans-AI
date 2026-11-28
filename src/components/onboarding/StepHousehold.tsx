@@ -36,6 +36,7 @@ const ITEMS: ItemConfig[] = [
   },
 ];
 
+/** Onboarding step for who lives in the household. */
 export function StepHousehold({ locale, profile, onChange }: Props) {
   return (
     <div className="space-y-4">
@@ -45,7 +46,7 @@ export function StepHousehold({ locale, profile, onChange }: Props) {
           <div
             key={item.id}
             className={`flex items-start gap-3 rounded-surface border p-3 transition-colors ${
-              checked ? "border-teal bg-fog/50" : "border-line bg-paper"
+              checked ? "border-brand bg-fog/50" : "border-line bg-paper"
             }`}
           >
             <input
@@ -53,7 +54,7 @@ export function StepHousehold({ locale, profile, onChange }: Props) {
               type="checkbox"
               checked={checked}
               onChange={(e) => onChange({ [item.key]: e.target.checked })}
-              className="mt-1 h-5 w-5 rounded-control border-line text-teal focus-visible:outline-teal"
+              className="mt-1 h-5 w-5 rounded-control border-line text-brand focus-visible:outline-brand"
             />
             <label htmlFor={item.id} className="cursor-pointer">
               <span className="block text-sm font-medium text-ink">{t(locale, item.labelKey)}</span>

@@ -7,6 +7,7 @@ type Props = {
   onSelect: (loc: UserLocation) => void;
 };
 
+/** City suggestions; choosing one reports it as the new location. */
 export function CitySearchResults({ results, selectedName, onSelect }: Props) {
   if (results.length === 0) return null;
 

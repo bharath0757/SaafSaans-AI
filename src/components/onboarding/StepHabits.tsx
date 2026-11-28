@@ -9,6 +9,7 @@ type Props = {
   onChange: (patch: Partial<HouseholdProfile>) => void;
 };
 
+/** Onboarding step for commute and cooking habits. */
 export function StepHabits({ locale, profile, onChange }: Props) {
   return (
     <div className="grid gap-6 md:grid-cols-2">

@@ -583,7 +583,7 @@ test.describe("Tier 2: Boundary & Corner Cases (@tier2)", () => {
       const slider = page.locator("#households-slider");
       await slider.fill("5");
       await expect(slider).toHaveValue("5");
-      await expect(page.locator("span.font-mono.text-teal")).toHaveText("5");
+      await expect(page.locator("span.font-mono.text-brand")).toHaveText("5");
     });
 
     test("T2-FA7-02: slider upper boundary clamped to 500 households", async ({ page }) => {

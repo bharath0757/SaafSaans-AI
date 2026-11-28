@@ -57,6 +57,7 @@ function ImpactTableHeader({ locale }: { locale: Locale }) {
   );
 }
 
+/** Table alternative to the impact cards. */
 export function ImpactTable({ impact, locale = "en" }: Props) {
   const rows = buildImpactRows(impact);
 
@@ -72,7 +73,7 @@ export function ImpactTable({ impact, locale = "en" }: Props) {
                 {t(locale, r.key)}
               </th>
               <td className="p-3 tabular-nums text-muted">{r.low}</td>
-              <td className="p-3 tabular-nums font-semibold text-teal">{r.central}</td>
+              <td className="p-3 tabular-nums font-semibold text-brand">{r.central}</td>
               <td className="p-3 tabular-nums text-muted">{r.high}</td>
             </tr>
           ))}

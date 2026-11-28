@@ -7,8 +7,8 @@
 import type { MaskKey, TransportKey } from "@/domain/constants";
 import type { HomeType, PurifierSize } from "@/domain/indoor";
 
-export type CostBand = "free" | "low" | "medium" | "high";
-export type ActionCategory = "routine" | "indoor" | "alternative";
+type CostBand = "free" | "low" | "medium" | "high";
+type ActionCategory = "routine" | "indoor" | "alternative";
 
 export type HouseholdProfile = {
   readonly hasChildren: boolean;

@@ -26,7 +26,8 @@
     "check:bundle": "node scripts/check-bundle-size.mjs",
     "test:e2e": "playwright test",
     "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run check:size",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -40,6 +41,8 @@
     "@eslint/js": "^9.39.1",
     "@next/eslint-plugin-next": "16.4.6",
     "@playwright/test": "^1.65.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.1",
@@ -56,7 +59,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-sonarjs": "^4.2.2",
-    "fast-check": "^4.3.0",
+    "fast-check": "^4.10.3",
     "husky": "^9.1.7",
     "jscpd": "^5.4.3",
     "jsdom": "^27.2.0",

@@ -18,7 +18,7 @@ function formatTableHour(hour: number): string {
 
 function isPointInBestWindow(hour: number, bestWindow?: BestOutdoorWindow): boolean {
   if (!bestWindow) return false;
-  return hour >= bestWindow.startHour && hour <= bestWindow.endHour;
+  return hour >= bestWindow.startHour && hour < bestWindow.endHour;
 }
 
 function HourlyTableRow({
@@ -46,7 +46,7 @@ function HourlyTableRow({
       <td className="p-3 tabular-nums text-muted">{point.pm25}</td>
       <td className="p-3 text-muted">
         {isCleanest ? (
-          <span className="rounded-control bg-teal/15 px-2 py-0.5 text-xs font-medium text-teal">
+          <span className="rounded-control bg-brand/15 px-2 py-0.5 text-xs font-medium text-brand">
             {cleanestLabel}
           </span>
         ) : (
@@ -57,6 +57,7 @@ function HourlyTableRow({
   );
 }
 
+/** Accessible table alternative to the hourly strip. */
 export function HourlyTable({ hourly, bestWindow, locale = "en" }: Props) {
   const cleanestLabel = t(locale, "cleanestWindow");
 

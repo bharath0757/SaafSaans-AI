@@ -7,10 +7,11 @@ type Props = {
   locale: Locale;
 };
 
+/** Expandable explanation of how the impact figures were calculated. */
 export function ImpactDetails({ impact, locale }: Props) {
   return (
     <details className="rounded-surface border border-line bg-fog/30 p-4 text-sm">
-      <summary className="cursor-pointer font-medium text-ink hover:text-teal focus-visible:outline focus-visible:outline-teal">
+      <summary className="cursor-pointer font-medium text-ink hover:text-brand focus-visible:outline focus-visible:outline-brand">
         {t(locale, "howCalculated")}
       </summary>
       <div className="mt-3 space-y-3 pt-2 text-muted">

@@ -55,6 +55,7 @@ export type ScopeCheckResult = {
   isInjectionAttempt: boolean;
 };
 
+/** Decide whether a chat message is about air quality and pollution (in scope). */
 export function checkChatScope(query: string): ScopeCheckResult {
   const trimmed = query.trim();
   if (trimmed.length === 0) {
@@ -76,6 +77,7 @@ export function checkChatScope(query: string): ScopeCheckResult {
   return { inScope: false, isInjectionAttempt: false };
 }
 
+/** Polite redirect shown for questions outside the assistant's scope. */
 export function getOutOfScopeReply(): string {
   return "I am SaafSaans, your winter smog and urban air pollution assistant. I can only assist with air quality, smog navigation, mask guidance, indoor air purification, daily routine timing, and sustainable alternatives. How can I help you protect your household today?";
 }
